@@ -1,1 +1,4 @@
 .DS_Store
+
+# Formatted previews of .md files (not saved to GitHub)
+previews/
