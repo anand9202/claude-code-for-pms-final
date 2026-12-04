@@ -101,7 +101,8 @@ comments) and `00-rook/company/notes/handoff-from-priya.docx`.
   links the second to the 60s wait and can't explain the first.
 - On record as opinion: Priya and Marcus expect a seasonal August dip that
   recovers in September; Priya argues against reverting 4.2. No numbers in
-  the wiki confirm or refute this.
+  the wiki confirm or refute this. The database now shows the dip is mostly
+  missed pings, not refusals (see Learned in Module 2).
 - Unanswered: Marcus asked on 14 Aug whether the ranking change was meant to
   apply to responders who've been turning jobs down. Wen Li hasn't answered.
 - Marcus and Nadia plan to regroup on 4.2 with me, with Nadia's ticket
@@ -110,7 +111,9 @@ comments) and `00-rook/company/notes/handoff-from-priya.docx`.
   still Q3 commitments; (2) write down how Dispatch decides who gets pinged
   (done: `01-origin-story/how-dispatch-ranks-responders.md`, pushed to GitHub,
   awaiting Wen Li's review); (3) expect tickets on console filter
-  persistence, which Priya calls cosmetic.
+  persistence, which Priya calls cosmetic. Tickets say otherwise: 13 since
+  12 Aug against 2 before, with silent resets and at least two cases of a
+  hidden filter causing missed responders.
 
 ### My goal and 2-week plan (from my onboarding interview)
 - **Goal:** resolve the 4.2 problem within 90 days. Give Helen a data-backed
@@ -119,6 +122,9 @@ comments) and `00-rook/company/notes/handoff-from-priya.docx`.
 - **My starting view (to be tested, not a finding):** the August dip is
   mostly seasonal, but I'd still revert the ping wait from 60s to 90s first,
   with Helen's agreement. Tell Marcus before proposing any `config.py` change.
+  Tested in Module 2: seasonality is at most partial. The cause looks like
+  the ping wait plus the rank penalty. Earlier Augusts from Ravi are still
+  needed.
 - **Biggest risk:** not enough data to be sure, since several changes landed
   at once.
 - **Data:** I can query `rook-database` (callouts, pings, responders,
@@ -138,7 +144,59 @@ comments) and `00-rook/company/notes/handoff-from-priya.docx`.
 - Open questions in my ranking write-up for Wen Li: same penalty for missed
   and turned down? Should the score recover over time? Was applying the 4.2
   weights to responders who'd been turning pings down deliberate?
-- Not yet read: wiki Customer interviews, Research, Company and Rook Supply
-  pages; `05-super-speed/director-request.txt`; the `06-sidekicks/briefs/`.
-- Next: query `rook-database` for weekly acceptance, turned-down and missed
-  counts around 12 Aug (days 1-2 of the checklist).
+- Not yet read: wiki Research, Company and Rook Supply pages;
+  `05-super-speed/director-request.txt`; the `06-sidekicks/briefs/`.
+
+### Learned in Module 2
+Label: **established** (from data), **hypothesis**, **not tested**.
+
+- **Method:** pre-4.2 = 29 Jun to 11 Aug (about 6.3 weeks), post-4.2 = 12 Aug
+  to 6 Sep (about 3.7 weeks); compare per week. The week of 10 Aug straddles
+  the release. The database has no response-time column and no ranking
+  scores. Ticket categories were grouped by keyword, so counts are
+  approximate.
+- **Interviews:** four handlers (Ambrose, Dot, Kip, Halloran), 2-5 Sep,
+  run by Sofia. Anecdotal, no counts or timings. Three describe callouts
+  "gone before I could answer", all four place the change in August, and
+  Dot and Kip describe responders left quiet while others are overloaded.
+  Halloran's points are mostly Supply, not Dispatch.
+- **Established (database):** missed pings went from about 4 to 21-38 a week
+  after 12 Aug; turned-down pings stayed flat. Acceptance fell from about
+  77% to 54% in the week of 10 Aug and had recovered to 73% by 31 Aug. Four
+  of 16 responders (Vesper, The Undertow, Meteor Mite, Farlight) fell from
+  about 49 to 3 pings a week combined; the other 12 absorbed the load. They
+  share no area or capability tag. Callouts also dipped about 20% in the
+  week of 10 Aug and were still about 9% below baseline on 31 Aug.
+- **Established (tickets):** 15 "gone before they could answer" tickets
+  from 11 responders, none before 12 Aug; 30 "quiet responder" tickets
+  about Farlight, The Undertow, Halfmoon and Corporal Ashgrove, matching
+  Nadia's two-thirds to one-third split. Weekly tickets 5-9 before, 21-32
+  after. Farlight's first ping after 5 days, and The Undertow's after 9
+  days, were both missed. Vesper and Meteor Mite show the drop in the data
+  but have no tickets, so tickets undercount.
+- **Handlers weren't told the wait changed:** several tickets ask "is there
+  a set time to answer?" and whether the responder's account is still active.
+- **The four quiet responders weren't unusual refusers before 4.2:**
+  turn-down rates 15-29% against about 21% overall. This bears on Marcus's
+  14 Aug question.
+- **Hypothesis (not a finding):** the 60s wait turns slow-but-willing
+  replies into missed pings; a missed ping lowers rank and the score never
+  recovers on its own, so early missers get fewer pings, can't rebuild, and
+  go quiet while the rest absorb the work. Severity looks like a spectrum:
+  Farlight and The Undertow collapsed, Halfmoon and Corporal Ashgrove
+  declined mildly.
+- **Not tested:** the 60s mechanism (no response times); the no-recovery
+  rule (Wen Li hasn't confirmed it); whether the 0.12 penalty applies to the
+  raw acceptance score or the final score, given the weight fell from 0.40
+  to 0.25; seasonality (needs earlier Augusts from Ravi); why these
+  responders and not others with similar misses.
+- **Added questions for Wen Li:** does the 0.12 apply to the raw score or
+  the final score? Was the shorter wait communicated to handlers anywhere?
+- **Would prove it wrong:** the four's misses come after their ping decline;
+  Wen Li says the penalty recovers or is capped; Ravi's earlier Augusts show
+  the same dip and spread; response times show no pile-up between 60s and 90s.
+- **Working rule:** label every statement as established, hypothesis or not
+  tested, and give its source.
+- Next: ask Wen Li the open questions, get earlier Augusts from Ravi, and run
+  the order-of-events check (do the four's misses come before their ping
+  decline?).
