@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook Dispatch: Release 4.2 one-page strategy</title>
+<style>
+  :root { color-scheme: light dark; }
+  .doc {
+    --surface-1: #ffffff; --page: #f9f9f9; --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --accent: #f47230; --border: rgba(11,11,11,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .doc {
+      --surface-1: #191919; --page: #0b0b0b; --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #303030; --accent: #e76624; --border: rgba(255,255,255,0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+  .page { max-width: 794px; margin: 24px auto; background: var(--surface-1); border: 1px solid var(--border);
+          border-radius: 8px; padding: 40px 48px 36px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 6px; }
+  h1 { font-size: 22px; margin: 0; font-weight: 700; letter-spacing: -0.2px; }
+  .meta { color: var(--ink2); font-size: 12px; margin-top: 4px; }
+  section { display: grid; grid-template-columns: 150px 1fr; gap: 0 20px; padding: 13px 0; border-bottom: 1px solid var(--grid); }
+  section:last-of-type { border-bottom: 0; }
+  h2 { font-size: 13px; margin: 0; font-weight: 650; }
+  h2 span { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--surface-1);
+            font-size: 11px; text-align: center; line-height: 20px; margin-right: 8px; }
+  h2 small { display: block; color: var(--ink2); font-weight: 400; font-size: 11px; margin: 2px 0 0 28px; }
+  p { margin: 0; font-size: 13px; }
+  b { font-weight: 650; }
+  .foot { color: var(--ink2); font-size: 11px; border-top: 1px solid var(--grid); padding-top: 10px; margin-top: 4px; }
+  @media (max-width: 640px) { .page { padding: 24px 20px; } section { grid-template-columns: 1fr; gap: 6px; } }
+  @media print {
+    body { background: #fff; color: #191919; }
+    .page { margin: 0; border: 0; border-radius: 0; max-width: none; padding: 0; background: #fff; }
+    @page { size: A4; margin: 16mm; }
+  }
+</style>
+</head>
+<body class="doc">
+<div class="page">
+  <header>
+    <h1>Rook Dispatch: Release 4.2 acceptance drop</h1>
+    <div class="meta">One-page strategy · Product · Draft for discussion with Helen, Marcus and Nadia · The cause below is a working hypothesis, not a proven finding</div>
+  </header>
+
+  <section>
+    <h2><span>1</span>Problem and current situation</h2>
+    <p>Since Release 4.2 shipped on 12 Aug, acceptance fell from about 77% to 54% in the release week and had recovered only to 73% by the week of 31 Aug, while handler tickets run at about 3x normal. Handlers report two symptoms: callouts that vanish before the responder can answer, and four responders who have gone almost silent while the other twelve absorb the work. Our goal is to bring acceptance back to its pre-4.2 level within 90 days, starting with a data-backed recommendation to Helen within two weeks.</p>
+  </section>
+
+  <section>
+    <h2><span>2</span>How we know<small>supporting data</small></h2>
+    <p><b>Pings:</b> missed pings went from about 4 to 21–38 a week while turned-down pings stayed flat, and four of 16 responders fell from about 49 to 3 combined pings a week; all four had four or more misses in the first week, and none of the other twelve collapsed. <b>Tickets:</b> of 155 tickets, 15 “gone before they could answer” tickets began on 12 Aug and 30 “quiet responder” tickets began 5 days later, with none of either kind before the release. <b>Interviews:</b> four handlers (2–5 Sep) described the same two problems, and they cover two affected responders, Vesper and Meteor Mite, whose handlers filed no tickets.</p>
+  </section>
+
+  <section>
+    <h2><span>3</span>What we want to do about it</h2>
+    <p>Our working hypothesis is that the 60s ping wait turns slow replies into missed pings, and because a miss lowers rank and the score never recovers on its own, early missers lose pings and go quiet. We propose to restore the ping wait to 90s first and, if Wen Li confirms the ranking rules, make a missed ping cost less than a refusal and let the score recover over time. Marcus hears about any <code>config.py</code> change before it is proposed, Helen agrees the revert, and we expect that reverting the wait alone may not bring the quiet four back.</p>
+  </section>
+
+  <section>
+    <h2><span>4</span>Gaps in our understanding</h2>
+    <p>We have no response times or ranking scores, so we cannot show that the quiet four are the slow responders or measure the size of the rank penalty. Wen Li has not yet confirmed whether a missed ping costs the same as a refusal, whether the score recovers, or whether the 0.12 penalty applies to the raw or the final score, and Marcus’s 14 Aug question is still open. Our data starts on 29 Jun, and callouts were still about 9% below baseline at the end of August, so seasonality is not ruled out until Ravi supplies earlier Augusts.</p>
+  </section>
+
+  <section>
+    <h2><span>5</span>Next steps</h2>
+    <p>Put the open ranking questions to Wen Li and ask Ravi and Marcus for earlier Augusts and ping response times. Hold the 4.2 regroup with Marcus and Nadia, using her ticket breakdown and this evidence. Take a recommendation to Helen by day 14, and settle with her which items cut from 4.2 are still Q3 commitments.</p>
+  </section>
+
+  <div class="foot">Sources: rook-database (pings, 29 Jun – 6 Sep 2026; support_tickets, 29 Jun – 7 Sep 2026), four console-redesign interviews (wiki), onboarding plan. Ticket categories are keyword-grouped and approximate.</div>
+</div>
+</body>
+</html>

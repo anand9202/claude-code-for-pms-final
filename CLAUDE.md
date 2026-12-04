@@ -197,6 +197,44 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   the same dip and spread; response times show no pile-up between 60s and 90s.
 - **Working rule:** label every statement as established, hypothesis or not
   tested, and give its source.
+- **Tickets, timing (established):** 155 tickets 29 Jun to 7 Sep. "Gone
+  before they could answer" tickets start on release day (12 Aug, #3049).
+  "Quiet responder" tickets start 5 days later (17 Aug, #3068) and peak the
+  week of 24 Aug, which is the order the lock-in hypothesis predicts. Every
+  gone-before-answer and quiet ticket I read is still open.
+- **Interviews vs tickets (established):** the two sources agree on the same
+  themes: gone before answer (3 handlers; 15 tickets), quiet vs busy
+  responders (2 handlers; 30 tickets), handlers can't see why (3; about 12),
+  filters resetting (1; 13), alerts / dark mode / text size (3; about 5), and
+  Supply (1; about 13). Ticket counts are keyword-grouped and approximate.
+- **The two sources cover different responders:** only one of the four
+  interviewed handlers filed a ticket (Mr. Ambrose, #3051), yet Vesper and
+  Meteor Mite show the same drop in the data (about 14 to 5 and 11 to 4 pings
+  a week). Tickets cover Farlight, The Undertow, Halfmoon and Corporal
+  Ashgrove, who weren't interviewed.
+- **Deliverable:** `ticket-timeline-4-2.html` in this folder: weekly stacked
+  columns, a day-by-day timeline with an Interviews lane, a theme matrix
+  linking interviews to tickets, and a table linking each signal to 4.2 and
+  the hypothesis. Built with the dataviz skill, validated in light and dark.
 - Next: ask Wen Li the open questions, get earlier Augusts from Ravi, and run
   the order-of-events check (do the four's misses come before their ping
   decline?).
+
+### Output preferences (how I like findings shown)
+Taken from what I asked for in Module 2; follow these unless I say otherwise.
+- **Show timelines as a visual, not only a table.** I asked for "a better
+  visualization of the timeline" after getting a table. Lead with the chart
+  and keep a summary table alongside it.
+- **Put sources side by side in one view.** I asked for tickets and interviews
+  "in the same visual", so combine sources on one timeline or matrix instead
+  of separate charts.
+- **Always link each finding to Release 4.2 and the hypothesis step**
+  (trigger, lock-in, separate issue) in a summary table.
+- **Summaries are short:** a takeaways list, or one combined hypothesis, with
+  what is established, what is a hypothesis and what is not tested.
+- **Format and location:** a self-contained HTML file in this course folder,
+  shown in the preview panel (render it, don't just name the path). Use the
+  dataviz skill: one-hue-per-job color, light and dark mode, hover tooltips,
+  a "view as table" fallback, and a screenshot check before sharing.
+- **Keep it in this folder.** Don't publish outside this directory (see
+  Session scope).

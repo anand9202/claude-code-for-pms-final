@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support tickets after Release 4.2 — timeline</title>
+<style>
+  :root { color-scheme: light dark; }
+  .viz-root {
+    --surface-1: #ffffff; --page: #f9f9f9;
+    --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2;
+    --gone: #257de0; --quiet: #f47230; --filters: #00b894; --other: #c9c9c9;
+    --border: rgba(11,11,11,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      --surface-1: #191919; --page: #0b0b0b;
+      --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #303030; --axis: #474747;
+      --gone: #338ced; --quiet: #e76624; --filters: #00a888; --other: #4a4a4a;
+      --border: rgba(255,255,255,0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
+  .sub { color: var(--ink2); font-size: 14px; margin: 0 0 20px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+          padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 2px; font-weight: 650; }
+  .card .desc { color: var(--ink2); font-size: 13px; margin: 0 0 12px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .l { color: var(--ink2); font-size: 13px; }
+  .kpi .v { font-size: 30px; font-weight: 650; margin: 2px 0; letter-spacing: -0.5px; }
+  .kpi .n { color: var(--ink2); font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 8px; font-size: 13px; color: var(--ink2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .t2 { fill: var(--ink2); } .t1 { fill: var(--ink); } .ts { fill: var(--surface-1); }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .axisline { stroke: var(--axis); stroke-width: 1; }
+  .hit { fill: transparent; outline: none; }
+  .hit:hover, .hit:focus { fill: var(--ink); fill-opacity: 0.05; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; display: none; min-width: 170px; max-width: 280px;
+         background: var(--surface-1); color: var(--ink); border: 1px solid var(--border);
+         box-shadow: 0 4px 18px rgba(0,0,0,0.18); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+  #tip .h { font-weight: 650; margin-bottom: 4px; }
+  #tip .r { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+  #tip .k { width: 12px; height: 3px; border-radius: 2px; flex: none; }
+  #tip .val { font-weight: 650; min-width: 18px; }
+  #tip .nm { color: var(--ink2); }
+  ol.events { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; font-size: 13px; }
+  ol.events li { display: flex; gap: 10px; align-items: flex-start; }
+  ol.events .b { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--surface-1);
+                 font-size: 11px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+  ol.events .d { font-weight: 650; }
+  ol.events .x { color: var(--ink2); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; font-size: 12px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+  .note { color: var(--ink2); font-size: 12px; margin-top: 10px; }
+  details { margin-top: 12px; font-size: 13px; }
+  summary { cursor: pointer; color: var(--ink2); }
+  @media (max-width: 720px) { .kpis { grid-template-columns: 1fr; } ol.events { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <h1>Support tickets after Release 4.2</h1>
+  <p class="sub">Rook Dispatch · tickets filed 29 Jun – 7 Sep 2026 (155 in total). Release 4.2 shipped on 12 Aug.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">“Gone before they could answer”</div><div class="v">0 → 15</div><div class="n">tickets, before vs after 12 Aug</div></div>
+    <div class="kpi"><div class="l">Quiet-responder tickets</div><div class="v">0 → 30</div><div class="n">tickets, before vs after 12 Aug</div></div>
+    <div class="kpi"><div class="l">Tickets a week</div><div class="v">5–9 → 21–32</div><div class="n">before vs after 12 Aug</div></div>
+  </div>
+
+  <div class="card">
+    <h2>1 · Tickets per week, by type</h2>
+    <p class="desc">Weeks start on Monday. The release lands in the week of 10 Aug.</p>
+    <div class="legend" id="legendA"></div>
+    <div id="chartA"></div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Day by day: tickets and interviews on one timeline</h2>
+    <p class="desc">One dot per ticket. “Gone before answer” tickets start on release day. “Quiet responder” tickets start 5 days later and build for two weeks, the order the lock-in hypothesis predicts. The four interviews (diamonds, shaded) came 3 weeks after the first tickets and describe the same two problems.</p>
+    <div id="chartB"></div>
+    <ol class="events" id="events"></ol>
+  </div>
+
+  <div class="card">
+    <h2>3 · Where the interviews and the tickets agree</h2>
+    <p class="desc">Each row is a theme. The dots show which interviewed handlers raised it. The bar shows how many tickets raised it since 12 Aug.</p>
+    <div id="chartC"></div>
+    <div class="legend" style="margin-top:8px"><span><b style="color:var(--ink)">●</b> said it directly</span><span><b style="color:var(--ink)">○</b> secondhand, or only when prompted</span><span><b style="color:var(--ink)">·</b> not raised</span></div>
+    <p class="note">Only one of the four interviewed handlers filed a ticket (Mr. Ambrose, #3051). After 12 Aug Vesper’s pings fell from about 14 a week to about 5, and Meteor Mite’s from about 11 to about 4, so the interviews cover responders the tickets miss. The tickets cover Farlight, The Undertow, Halfmoon and Corporal Ashgrove, who weren’t interviewed. Some tickets fit more than one row, and counts are keyword-grouped and approximate.</p>
+  </div>
+
+  <div class="card">
+    <h2>4 · How each signal links to 4.2 and the hypothesis</h2>
+    <table>
+      <thead><tr><th>Ticket signal</th><th>Starts</th><th>4.2 change</th><th>Hypothesis step</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw" style="background:var(--gone)"></span>Gone before they could answer</td><td>12 Aug, release day</td><td>Ping wait 90s → 60s</td><td><b>Trigger:</b> slow replies are now missed pings</td></tr>
+        <tr><td><span class="sw" style="background:var(--quiet)"></span>Quiet responder</td><td>17 Aug, about 5 days later</td><td>Ranking weights changed; missed pings lower rank and the score never recovers (hypothesis)</td><td><b>Lock-in:</b> lower rank, fewer pings, no way back</td></tr>
+        <tr><td><span class="sw" style="background:var(--quiet)"></span>First ping after a long gap is missed</td><td>29 Aug, 5 Sep</td><td>Both of the above</td><td><b>Lock-in:</b> the rare ping that arrives is lost</td></tr>
+        <tr><td><span class="sw" style="background:var(--filters)"></span>Filters</td><td>12–13 Aug</td><td>Console filters persist</td><td><b>Separate issue:</b> a 4.2 feature with a reliability problem</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Categories were grouped by keyword in the ticket subjects, so counts are approximate. “Other” (Supply, UI requests, account issues) is not shown in the day-by-day view. The week of 7 Sep has one day of data. The mechanism is a working hypothesis, not a finding.</p>
+    <details><summary>View the data as tables</summary><div id="tables"></div></details>
+  </div>
+</div>
+<div id="tip" role="status"></div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, s, cls, extra) {
+  const t = el('text', Object.assign({ x, y, class: cls, 'font-size': 11 }, extra || {}), parent);
+  t.textContent = s; return t;
+}
+
+const SERIES = [
+  { k: 'gone',    name: 'Gone before they could answer', v: '--gone' },
+  { k: 'quiet',   name: 'Quiet responder',               v: '--quiet' },
+  { k: 'filters', name: 'Filters',                       v: '--filters' },
+  { k: 'other',   name: 'Other',                         v: '--other' }
+];
+
+/* ---------- tooltip (labels via textContent) ---------- */
+const tip = document.getElementById('tip');
+function showTip(title, rows, evt, anchor) {
+  tip.replaceChildren();
+  const h = document.createElement('div'); h.className = 'h'; h.textContent = title; tip.appendChild(h);
+  rows.forEach(r => {
+    const d = document.createElement('div'); d.className = 'r';
+    const k = document.createElement('span'); k.className = 'k'; k.style.background = 'var(' + r.v + ')';
+    const val = document.createElement('span'); val.className = 'val'; val.textContent = r.value;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+    d.append(k, val, nm); tip.appendChild(d);
+  });
+  tip.style.display = 'block';
+  let x, y;
+  if (evt && evt.clientX !== undefined && evt.type !== 'focus') { x = evt.clientX + 14; y = evt.clientY + 14; }
+  else { const b = anchor.getBoundingClientRect(); x = b.left + b.width / 2 + 10; y = b.top + 10; }
+  const w = tip.offsetWidth, hh = tip.offsetHeight;
+  if (x + w > innerWidth - 8) x = x - w - 28;
+  if (y + hh > innerHeight - 8) y = innerHeight - hh - 8;
+  tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+function bindTip(node, title, rows) {
+  node.setAttribute('tabindex', '0');
+  node.setAttribute('aria-label', title + ': ' + rows.map(r => r.value + ' ' + r.name).join(', '));
+  node.addEventListener('pointermove', e => showTip(title, rows, e, node));
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', e => showTip(title, rows, e, node));
+  node.addEventListener('blur', hideTip);
+}
+
+/* ---------- legend ---------- */
+const legendA = document.getElementById('legendA');
+SERIES.forEach(s => {
+  const sp = document.createElement('span');
+  const i = document.createElement('i'); i.style.background = 'var(' + s.v + ')';
+  sp.append(i, document.createTextNode(s.name)); legendA.appendChild(sp);
+});
+
+/* ---------- data ---------- */
+const WEEKS = [
+  ['29 Jun',0,0,1,6], ['6 Jul',0,0,1,7], ['13 Jul',0,0,0,9], ['20 Jul',0,0,0,5],
+  ['27 Jul',0,0,0,9], ['3 Aug',0,0,0,8], ['10 Aug',7,0,3,11], ['17 Aug',3,8,6,10],
+  ['24 Aug',3,12,2,15], ['31 Aug',2,8,2,13], ['7 Sep',0,2,0,2]
+].map(a => ({ label: a[0], gone: a[1], quiet: a[2], filters: a[3], other: a[4] }));
+
+const DAILY = {
+  gone:    {'08-12':1,'08-13':1,'08-14':2,'08-15':1,'08-16':2,'08-19':1,'08-21':1,'08-22':1,'08-25':1,'08-29':1,'08-30':1,'09-01':1,'09-05':1},
+  quiet:   {'08-17':1,'08-20':3,'08-22':2,'08-23':2,'08-24':1,'08-26':4,'08-28':3,'08-29':1,'08-30':3,'09-01':2,'09-03':3,'09-04':1,'09-05':2,'09-07':2},
+  filters: {'08-12':1,'08-13':1,'08-14':1,'08-18':3,'08-19':1,'08-21':1,'08-23':1,'08-26':1,'08-30':1,'09-01':1,'09-04':1}
+};
+const EVENTS = [
+  { md: '08-12', row: 0, d: '12 Aug', t: 'Release 4.2 ships: ping wait 90s → 60s, ranking weights changed, filters persist.' },
+  { md: '08-12', row: 1, d: '12 Aug', t: 'First “gone before they could answer” ticket (#3049), on release day.' },
+  { md: '08-13', row: 0, d: '13 Aug', t: 'First silent filter reset (#3052).' },
+  { md: '08-17', row: 1, d: '17 Aug', t: 'First quiet-responder ticket (#3068): Farlight, 3 days with no ping. 5 days after release.' },
+  { md: '08-20', row: 0, d: '20 Aug', t: 'Farlight has 4 pings and The Undertow 6, against about 12 a week before (#3079, #3081).' },
+  { md: '08-26', row: 1, d: '26 Aug', t: '“Nothing since 21 and 23 Aug”: handlers ask if the account is still active (#3104, #3107).' },
+  { md: '08-29', row: 0, d: '29 Aug', t: 'Farlight’s first ping in 5 days is missed (#3118).' },
+  { md: '09-01', row: 1, d: '1 Sep', t: '“Starting to wonder if im still even in the system” (#3128, #3129).' },
+  { md: '09-05', row: 0, d: '5 Sep', t: 'The Undertow’s first ping in 9 days is missed (#3148).' }
+];
+const INTERVIEWS = [
+  { md: '09-02', n: 'Mr. Ambrose', r: 'Captain Vantage' },
+  { md: '09-03', n: 'Aunt Dot',    r: 'Vesper' },
+  { md: '09-04', n: 'Kip',         r: 'Meteor Mite and The Gale' },
+  { md: '09-05', n: 'Halloran',    r: 'Sgt. Bulwark' }
+];
+
+/* ---------- Chart A: weekly stacked columns ---------- */
+(function () {
+  const host = document.getElementById('chartA');
+  const W = 880, H = 360, L = 44, R = 16, T = 48, B = 50;
+  const pw = W - L - R, ph = H - T - B, ymax = 35;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
+    'aria-label': 'Stacked column chart of support tickets per week. Tickets were 5 to 9 a week before 12 Aug and 21 to 32 a week after.' }, host);
+  const y = v => T + ph - (v / ymax) * ph;
+
+  [0, 10, 20, 30].forEach(v => {
+    el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: v === 0 ? 'axisline' : 'gridline' }, svg);
+    text(svg, L - 8, y(v) + 4, v, 't2', { 'text-anchor': 'end' });
+  });
+
+  const bw = pw / WEEKS.length;
+  WEEKS.forEach((w, i) => {
+    const cx = L + bw * i + bw / 2;
+    const segs = SERIES.filter(s => w[s.k] > 0);
+    let acc = 0;
+    segs.forEach((s, j) => {
+      const yb = y(acc), yt = y(acc + w[s.k]); acc += w[s.k];
+      const yb2 = yb - (j > 0 ? 1 : 0), yt2 = yt + (j < segs.length - 1 ? 1 : 0);
+      const x0 = cx - 12, x1 = cx + 12, h = yb2 - yt2;
+      const style = 'fill:var(' + s.v + ')';
+      if (j === segs.length - 1) {
+        const r = Math.min(4, h / 2);
+        el('path', { d: `M${x0},${yb2} L${x0},${yt2 + r} Q${x0},${yt2} ${x0 + r},${yt2} L${x1 - r},${yt2} Q${x1},${yt2} ${x1},${yt2 + r} L${x1},${yb2} Z`, style }, svg);
+      } else {
+        el('rect', { x: x0, y: yt2, width: 24, height: h, style }, svg);
+      }
+    });
+    const total = w.gone + w.quiet + w.filters + w.other;
+    if (i === 6 || i === 8) text(svg, cx, y(total) - 7, total, 't1', { 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 650 });
+    text(svg, cx, H - B + 18, w.label, 't2', { 'text-anchor': 'middle' });
+    if (i === 6) text(svg, cx, H - B + 32, '4.2 week', 't2', { 'text-anchor': 'middle', 'font-size': 10 });
+    if (i === 10) text(svg, cx, H - B + 32, '1 day only', 't2', { 'text-anchor': 'middle', 'font-size': 10 });
+
+    const hit = el('rect', { x: L + bw * i, y: T, width: bw, height: ph, class: 'hit' }, svg);
+    const rows = SERIES.slice().reverse().map(s => ({ v: s.v, value: w[s.k], name: s.name }));
+    bindTip(hit, 'Week of ' + w.label + ' · ' + total + ' tickets', rows);
+  });
+
+  // release marker: 12 Aug is 2 days into the week of 10 Aug
+  const xr = L + bw * 6 + bw * (2 / 7);
+  el('line', { x1: xr, x2: xr, y1: 4, y2: y(0), class: 'axisline', style: 'stroke:var(--ink2)' }, svg);
+  text(svg, xr + 6, 14, 'Release 4.2 · 12 Aug', 't1', { 'font-size': 12, 'font-weight': 650 });
+  text(svg, xr + 6, 30, 'After: 21–32 tickets a week', 't2', { 'font-size': 12 });
+  text(svg, xr - 8, 30, 'Before: 5–9 tickets a week', 't2', { 'font-size': 12, 'text-anchor': 'end' });
+})();
+
+/* ---------- Chart B: swimlane, one dot per ticket ---------- */
+(function () {
+  const host = document.getElementById('chartB');
+  const W = 880, H = 392, LB = 176, R = 16;
+  const NDAYS = 36, dw = (W - LB - R) / NDAYS;
+  const dayIdx = md => { const [m, d] = md.split('-').map(Number); return Math.round((Date.UTC(2026, m - 1, d) - Date.UTC(2026, 7, 3)) / 864e5); };
+  const dayLabel = md => { const [m, d] = md.split('-').map(Number); return d + ' ' + MON[m - 1]; };
+  const x = d => LB + (d + 0.5) * dw;
+
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
+    'aria-label': 'Day-by-day timeline of tickets from 3 Aug to 7 Sep, one dot per ticket, in three lanes.' }, host);
+
+  const lanes = [
+    { k: 'gone',    name: 'Gone before answer', v: '--gone',    y0: 84 },
+    { k: 'quiet',   name: 'Quiet responder',    v: '--quiet',   y0: 154 },
+    { k: 'filters', name: 'Filters',            v: '--filters', y0: 224 }
+  ];
+  const LH = 70, axisY = 356;
+
+  // weekly gridlines + date axis
+  [0, 7, 14, 21, 28, 35].forEach(d => {
+    el('line', { x1: x(d), x2: x(d), y1: 76, y2: axisY, class: 'gridline' }, svg);
+    const md = ['08-03','08-10','08-17','08-24','08-31','09-07'][d / 7];
+    text(svg, x(d), axisY + 18, dayLabel(md), 't2', { 'text-anchor': 'middle' });
+  });
+  el('line', { x1: LB, x2: W - R, y1: axisY, y2: axisY, class: 'axisline' }, svg);
+
+  // interview window (2-5 Sep) shaded across every lane
+  el('rect', { x: x(30) - dw / 2, y: 76, width: 4 * dw, height: axisY - 76, style: 'fill:var(--ink);fill-opacity:0.06' }, svg);
+  text(svg, x(31.5), 72, 'Interview window', 't2', { 'text-anchor': 'middle', 'font-size': 10 });
+
+  // lanes
+  lanes.forEach(L => {
+    const total = Object.values(DAILY[L.k]).reduce((a, b) => a + b, 0);
+    el('line', { x1: LB, x2: W - R, y1: L.y0 + LH, y2: L.y0 + LH, class: 'gridline' }, svg);
+    el('circle', { cx: 12, cy: L.y0 + LH / 2 - 8, r: 5, style: 'fill:var(' + L.v + ')' }, svg);
+    text(svg, 24, L.y0 + LH / 2 - 4, L.name, 't1', { 'font-size': 13, 'font-weight': 650 });
+    text(svg, 24, L.y0 + LH / 2 + 13, total + ' tickets since 12 Aug', 't2');
+    Object.keys(DAILY[L.k]).forEach(md => {
+      const n = DAILY[L.k][md], d = dayIdx(md);
+      for (let i = 0; i < n; i++) {
+        el('circle', { cx: x(d), cy: L.y0 + LH - 12 - i * 12, r: 5,
+          style: 'fill:var(' + L.v + ');stroke:var(--surface-1);stroke-width:2' }, svg);
+      }
+      const hit = el('rect', { x: x(d) - dw / 2, y: L.y0, width: dw, height: LH, class: 'hit' }, svg);
+      bindTip(hit, dayLabel(md), [{ v: L.v, value: n, name: L.name + (n === 1 ? ' ticket' : ' tickets') }]);
+    });
+  });
+
+  // interviews lane
+  const iy0 = 294, ILH = 56, cyI = iy0 + ILH / 2;
+  el('line', { x1: LB, x2: W - R, y1: iy0 + ILH, y2: iy0 + ILH, class: 'gridline' }, svg);
+  const dia = (cx, cy, r) => `M${cx},${cy - r} L${cx + r},${cy} L${cx},${cy + r} L${cx - r},${cy} Z`;
+  el('path', { d: dia(12, cyI - 8, 6), style: 'fill:var(--ink)' }, svg);
+  text(svg, 24, cyI - 4, 'Interviews', 't1', { 'font-size': 13, 'font-weight': 650 });
+  text(svg, 24, cyI + 13, '4 handlers, 2–5 Sep', 't2');
+  text(svg, x(30) - dw / 2 - 10, cyI + 4, 'Ambrose · Dot · Kip · Halloran', 't2', { 'text-anchor': 'end', 'font-size': 12 });
+  INTERVIEWS.forEach(iv => {
+    const cx = x(dayIdx(iv.md));
+    el('path', { d: dia(cx, cyI, 7), style: 'fill:var(--ink);stroke:var(--surface-1);stroke-width:2' }, svg);
+    const hit = el('rect', { x: cx - dw / 2, y: iy0, width: dw, height: ILH, class: 'hit' }, svg);
+    bindTip(hit, dayLabel(iv.md) + ' · interview', [{ v: '--ink', value: '›', name: iv.n + ', handler for ' + iv.r }]);
+  });
+
+  // release line
+  const xr = x(dayIdx('08-12'));
+  el('line', { x1: xr, x2: xr, y1: 8, y2: axisY, style: 'stroke:var(--ink2);stroke-width:1.5' }, svg);
+
+  // 5-day lag bracket on the quiet lane
+  const q = lanes[1], by = q.y0 + 24, xa = xr, xb = x(dayIdx('08-17'));
+  el('line', { x1: xa, x2: xb, y1: by, y2: by, style: 'stroke:var(--ink2);stroke-width:1.5' }, svg);
+  el('line', { x1: xa, x2: xa, y1: by - 5, y2: by + 5, style: 'stroke:var(--ink2);stroke-width:1.5' }, svg);
+  el('line', { x1: xb, x2: xb, y1: by - 5, y2: by + 5, style: 'stroke:var(--ink2);stroke-width:1.5' }, svg);
+  text(svg, xa - 8, by + 4, '5-day lag', 't1', { 'text-anchor': 'end', 'font-size': 12, 'font-weight': 650 });
+
+  // numbered key events
+  text(svg, 0, 28, 'Key events', 't2', { 'font-size': 12, 'font-weight': 650 });
+  const list = document.getElementById('events');
+  EVENTS.forEach((e, i) => {
+    const cx = x(dayIdx(e.md)), cy = 22 + e.row * 28;
+    const g = el('g', {}, svg);
+    el('circle', { cx, cy, r: 10, style: 'fill:var(--ink);stroke:var(--surface-1);stroke-width:2' }, g);
+    text(g, cx, cy + 4, i + 1, 'ts', { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 650 });
+    const hit = el('circle', { cx, cy, r: 14, class: 'hit' }, svg);
+    bindTip(hit, e.d, [{ v: '--ink', value: (i + 1) + '.', name: e.t }]);
+
+    const li = document.createElement('li');
+    const b = document.createElement('span'); b.className = 'b'; b.textContent = i + 1;
+    const body = document.createElement('span');
+    const dd = document.createElement('span'); dd.className = 'd'; dd.textContent = e.d + ' · ';
+    const xx = document.createElement('span'); xx.className = 'x'; xx.textContent = e.t;
+    body.append(dd, xx); li.append(b, body); list.appendChild(li);
+  });
+})();
+
+/* ---------- Chart C: theme matrix, interviews vs tickets ---------- */
+(function () {
+  const host = document.getElementById('chartC');
+  const W = 880, C0 = 300, CS = 62, BX = 600, BMAX = 230, RH = 58, TOP = 74;
+  const cols = [['Ambrose', '2 Sep'], ['Dot', '3 Sep'], ['Kip', '4 Sep'], ['Halloran', '5 Sep']];
+  const rows = [
+    { name: 'Gone before they could answer', link: 'Ping wait 90s → 60s', s: [2, 2, 0, 1], n: 15, v: '--gone',
+      q: { 0: '“coat on, one boot on”', 1: '“by the time he’s actually got a thumb on the screen — it’s gone”', 3: 'Secondhand, in August: a callout went “before he’d even got his boots on”' } },
+    { name: 'Some responders quiet, others busy', link: 'Ranking + rank penalty (hypothesis)', s: [0, 2, 2, 0], n: 30, v: '--quiet',
+      q: { 1: 'Quiet stretches where “the phone just sits there”', 2: 'One responder quiet, the other non-stop: “no middle”' } },
+    { name: 'Handlers can’t see why', link: 'Not a 4.2 change', s: [2, 2, 2, 0], n: 12, v: '--other',
+      q: { 0: '“It isn’t really my place to guess at why”', 1: '“I couldn’t tell you why it happens”', 2: '“nothing on the screen that helps me make sense of why”' } },
+    { name: 'Filters reset without warning', link: 'Console filters persist (4.2 feature)', s: [2, 0, 0, 0], n: 13, v: '--filters',
+      q: { 0: '“I’d rather it warned me the filter had reset than simply reset it”' } },
+    { name: 'Alerts, dark mode, text size', link: 'Not a 4.2 change', s: [2, 2, 2, 0], n: 5, v: '--other',
+      q: { 0: 'Wants the live-callout cue “harder to miss”, and a larger status badge', 1: 'Bigger text, and an alert for the handler too', 2: 'Dark mode (“I am begging”), and a different sound per responder' } },
+    { name: 'Supply workflow problems', link: 'Not a 4.2 change (Supply)', s: [0, 0, 0, 2], n: 13, v: '--other',
+      q: { 3: 'Requisition approval “is a mess”; failure reports go “into a void”' } }
+  ];
+  const H = TOP + rows.length * RH + 8;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
+    'aria-label': 'Matrix of six themes. For each, which of four interviewed handlers raised it and how many tickets raised it since 12 Aug.' }, host);
+
+  text(svg, 0, TOP - 14, 'Theme · link to 4.2', 't2', { 'font-size': 12, 'font-weight': 650 });
+  cols.forEach((c, j) => {
+    const cx = C0 + j * CS + CS / 2;
+    text(svg, cx, TOP - 28, c[0], 't1', { 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 650 });
+    text(svg, cx, TOP - 13, c[1], 't2', { 'text-anchor': 'middle', 'font-size': 11 });
+  });
+  text(svg, BX, TOP - 14, 'Tickets since 12 Aug', 't2', { 'font-size': 12, 'font-weight': 650 });
+
+  rows.forEach((r, i) => {
+    const y0 = TOP + i * RH, cy = y0 + RH / 2;
+    el('line', { x1: 0, x2: W, y1: y0, y2: y0, class: 'gridline' }, svg);
+    text(svg, 0, cy - 3, r.name, 't1', { 'font-size': 13, 'font-weight': 650 });
+    text(svg, 0, cy + 14, r.link, 't2', { 'font-size': 12 });
+
+    r.s.forEach((st, j) => {
+      const cx = C0 + j * CS + CS / 2;
+      if (st === 2) el('circle', { cx, cy, r: 8, style: 'fill:var(--ink)' }, svg);
+      else if (st === 1) el('circle', { cx, cy, r: 7, style: 'fill:var(--surface-1);stroke:var(--ink);stroke-width:2' }, svg);
+      else el('circle', { cx, cy, r: 2.5, style: 'fill:var(--axis)' }, svg);
+      if (st > 0) {
+        const hit = el('rect', { x: C0 + j * CS, y: y0, width: CS, height: RH, class: 'hit' }, svg);
+        bindTip(hit, cols[j][0] + ' · ' + r.name, [{ v: '--ink', value: '›', name: r.q[j] }]);
+      }
+    });
+
+    const bw = Math.max(2, r.n / 30 * BMAX), x0 = BX, x1 = BX + bw, yt = cy - 8, yb = cy + 8, rr = Math.min(4, bw / 2);
+    el('path', { d: `M${x0},${yt} L${x1 - rr},${yt} Q${x1},${yt} ${x1},${yt + rr} L${x1},${yb - rr} Q${x1},${yb} ${x1 - rr},${yb} L${x0},${yb} Z`,
+      style: 'fill:var(' + r.v + ')' }, svg);
+    text(svg, x1 + 8, cy + 4, r.n, 't1', { 'font-size': 13, 'font-weight': 650 });
+    const bh = el('rect', { x: BX, y: y0, width: W - BX, height: RH, class: 'hit' }, svg);
+    bindTip(bh, r.name, [{ v: r.v, value: r.n, name: 'tickets since 12 Aug (approximate)' }]);
+  });
+  el('line', { x1: 0, x2: W, y1: TOP + rows.length * RH, y2: TOP + rows.length * RH, class: 'axisline' }, svg);
+})();
+
+/* ---------- table view ---------- */
+(function () {
+  const host = document.getElementById('tables');
+  function table(head, rows) {
+    const t = document.createElement('table');
+    const thead = t.createTHead().insertRow();
+    head.forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i) th.className = 'num'; thead.appendChild(th); });
+    const tb = t.createTBody();
+    rows.forEach(r => { const tr = tb.insertRow(); r.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c; if (i) td.className = 'num'; }); });
+    return t;
+  }
+  const h1 = document.createElement('p'); h1.className = 'note'; h1.textContent = 'Tickets per week';
+  host.appendChild(h1);
+  host.appendChild(table(['Week of', 'Gone before answer', 'Quiet responder', 'Filters', 'Other', 'Total'],
+    WEEKS.map(w => [w.label, w.gone, w.quiet, w.filters, w.other, w.gone + w.quiet + w.filters + w.other])));
+  const days = new Set(); ['gone', 'quiet', 'filters'].forEach(k => Object.keys(DAILY[k]).forEach(d => days.add(d)));
+  const h2 = document.createElement('p'); h2.className = 'note'; h2.textContent = 'Tickets per day (days with at least one gone, quiet or filter ticket)';
+  host.appendChild(h2);
+  host.appendChild(table(['Date', 'Gone before answer', 'Quiet responder', 'Filters'],
+    [...days].sort().map(d => { const [m, dd] = d.split('-').map(Number);
+      return [dd + ' ' + MON[m - 1], DAILY.gone[d] || 0, DAILY.quiet[d] || 0, DAILY.filters[d] || 0]; })));
+})();
+</script>
+</body>
+</html>

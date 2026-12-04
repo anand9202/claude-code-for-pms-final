@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pings by responder after Release 4.2</title>
+<style>
+  :root { color-scheme: light dark; }
+  .viz-root {
+    --surface-1: #ffffff; --page: #f9f9f9;
+    --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2;
+    --taken: #257de0; --missed: #f47230; --turned: #00b894;
+    --border: rgba(11,11,11,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      --surface-1: #191919; --page: #0b0b0b;
+      --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #303030; --axis: #474747;
+      --taken: #338ced; --missed: #e76624; --turned: #00a888;
+      --border: rgba(255,255,255,0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
+  .sub { color: var(--ink2); font-size: 14px; margin: 0 0 20px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 2px; font-weight: 650; }
+  .card .desc { color: var(--ink2); font-size: 13px; margin: 0 0 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; font-size: 13px; color: var(--ink2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 14px; }
+  .panel { border: 1px solid var(--border); border-radius: 10px; padding: 10px 10px 6px; background: var(--surface-1); }
+  .panel.quiet { border-top: 3px solid var(--missed); padding-top: 8px; }
+  .ph { margin-bottom: 4px; min-height: 58px; }
+  .ph .name { font-size: 13px; font-weight: 650; }
+  .ph .meta { font-size: 11px; color: var(--ink2); }
+  .ph .stat { font-size: 12px; margin-top: 3px; }
+  .ph .stat b { font-weight: 650; }
+  .ph .stat span { color: var(--ink2); }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .t2 { fill: var(--ink2); } .t1 { fill: var(--ink); }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .axisline { stroke: var(--axis); stroke-width: 1; }
+  .hit { fill: transparent; outline: none; }
+  .hit:hover, .hit:focus { fill: var(--ink); fill-opacity: 0.06; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; display: none; min-width: 170px; max-width: 290px;
+         background: var(--surface-1); color: var(--ink); border: 1px solid var(--border);
+         box-shadow: 0 4px 18px rgba(0,0,0,0.18); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+  #tip .h { font-weight: 650; margin-bottom: 4px; }
+  #tip .r { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+  #tip .k { width: 12px; height: 3px; border-radius: 2px; flex: none; }
+  #tip .val { font-weight: 650; min-width: 18px; }
+  #tip .nm { color: var(--ink2); }
+  h3 { font-size: 14px; margin: 18px 0 8px; font-weight: 650; }
+  h3 small { color: var(--ink2); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; font-size: 12px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+  .note { color: var(--ink2); font-size: 12px; margin-top: 10px; }
+  details { margin-top: 12px; font-size: 13px; }
+  summary { cursor: pointer; color: var(--ink2); }
+  @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <h1>Pings by responder after Release 4.2</h1>
+  <p class="sub">Rook Dispatch · each panel is one responder, weekly pings by outcome, 29 Jun – 6 Sep 2026. Every panel uses the same scale so they compare directly.</p>
+
+  <div class="card">
+    <h2>1 · The quiet four</h2>
+    <p class="desc">Four or more misses in the first week after 12 Aug. All four then fell to about one ping a week.</p>
+    <div class="legend" id="legend"></div>
+    <div class="grid" id="gridQuiet"></div>
+
+    <h3>2 · The other 12 <small>fewer misses in week 1; ordered by first-week misses</small></h3>
+    <div class="grid" id="gridOthers"></div>
+    <p class="note">The thin line marks Release 4.2 on 12 Aug, inside the week of 10 Aug. Pings “before” are the weekly average from 29 Jun to 11 Aug and “later” from 19 Aug on. Panels are ordered by misses in the first week (12–18 Aug).</p>
+  </div>
+
+  <div class="card">
+    <h2>3 · What the panels show, and how it links to 4.2</h2>
+    <table>
+      <thead><tr><th>What you see</th><th>4.2 change</th><th>Hypothesis step</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw" style="background:var(--missed)"></span>Orange misses rise in the week of 10 Aug, most sharply in the quiet four (4–5 each)</td><td>Ping wait 90s → 60s</td><td><b>Trigger:</b> slow replies run out of time</td></tr>
+        <tr><td><span class="sw" style="background:var(--missed)"></span>In the quiet four, total pings then collapse week after week and taken pings reach zero</td><td>Rank penalty for misses that never recovers (hypothesis)</td><td><b>Lock-in:</b> lower rank, fewer pings, no way back</td></tr>
+        <tr><td><span class="sw" style="background:var(--taken)"></span>In the other 12, misses rise to 1–3 a week but total pings grow, so taken pings rise too</td><td>Ranking weights</td><td><b>Divergence:</b> the rest absorb the work</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The data has no response times or ranking scores, so it can’t show why the quiet four missed more, or the size of the rank penalty. The mechanism is a working hypothesis, not a finding.</p>
+    <details><summary>View the data as a table</summary><div id="tables"></div></details>
+  </div>
+</div>
+<div id="tip" role="status"></div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, s, cls, extra) {
+  const t = el('text', Object.assign({ x, y, class: cls, 'font-size': 9 }, extra || {}), parent);
+  t.textContent = s; return t;
+}
+
+/* ---------- tooltip (labels via textContent) ---------- */
+const tip = document.getElementById('tip');
+function showTip(title, rows, evt, anchor) {
+  tip.replaceChildren();
+  const h = document.createElement('div'); h.className = 'h'; h.textContent = title; tip.appendChild(h);
+  rows.forEach(r => {
+    const d = document.createElement('div'); d.className = 'r';
+    const k = document.createElement('span'); k.className = 'k'; k.style.background = 'var(' + r.v + ')';
+    const val = document.createElement('span'); val.className = 'val'; val.textContent = r.value;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+    d.append(k, val, nm); tip.appendChild(d);
+  });
+  tip.style.display = 'block';
+  let x, y;
+  if (evt && evt.clientX !== undefined && evt.type !== 'focus') { x = evt.clientX + 14; y = evt.clientY + 14; }
+  else { const b = anchor.getBoundingClientRect(); x = b.left + b.width / 2 + 10; y = b.top + 10; }
+  const w = tip.offsetWidth, hh = tip.offsetHeight;
+  if (x + w > innerWidth - 8) x = x - w - 28;
+  if (y + hh > innerHeight - 8) y = innerHeight - hh - 8;
+  tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+function bindTip(node, title, rows) {
+  node.setAttribute('tabindex', '0');
+  node.setAttribute('aria-label', title + ': ' + rows.map(r => r.value + ' ' + r.name).join(', '));
+  node.addEventListener('pointermove', e => showTip(title, rows, e, node));
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', e => showTip(title, rows, e, node));
+  node.addEventListener('blur', hideTip);
+}
+
+/* ---------- legend ---------- */
+(function () {
+  const host = document.getElementById('legend');
+  [['--missed', 'Missed'], ['--turned', 'Turned down'], ['--taken', 'Taken']].forEach(s => {
+    const sp = document.createElement('span'), i = document.createElement('i');
+    i.style.background = 'var(' + s[0] + ')'; sp.append(i, document.createTextNode(s[1])); host.appendChild(sp);
+  });
+})();
+
+/* ---------- data ---------- */
+const WEEKS = ['29 Jun','6 Jul','13 Jul','20 Jul','27 Jul','3 Aug','10 Aug','17 Aug','24 Aug','31 Aug'];
+// name: [missed[], turned down[], taken[]], then first-week misses, pings/wk before, pings/wk later
+const DATA = {
+  'The Undertow':      { m:[0,0,1,0,0,0,5,2,1,1], t:[3,2,2,3,2,3,2,1,0,0], k:[9,9,9,10,10,9,4,1,0,0], w1:6, pre:11.9, later:1.1 },
+  'Farlight':          { m:[0,0,1,1,0,1,4,2,1,0], t:[3,3,2,2,3,3,2,1,0,0], k:[9,9,8,9,10,8,4,0,0,0], w1:4, pre:11.9, later:1.5 },
+  'Meteor Mite':       { m:[0,0,0,1,1,0,4,2,1,1], t:[4,3,4,3,2,3,2,1,1,0], k:[7,9,6,7,9,8,4,1,0,0],  w1:4, pre:11.1, later:2.2 },
+  'Vesper':            { m:[0,1,1,0,1,0,4,3,1,1], t:[3,2,1,3,1,2,2,1,1,0], k:[11,10,13,11,11,12,6,1,0,0], w1:4, pre:13.7, later:2.6 },
+  'Stormwrack':        { m:[0,0,0,0,0,0,3,2,2,2], t:[3,2,3,2,3,3,3,2,3,2], k:[10,11,9,12,10,10,8,12,13,15], w1:3, pre:13.0, later:17.8 },
+  'Nightwell':         { m:[1,0,1,1,0,0,2,2,2,2], t:[3,4,2,3,4,3,5,2,5,4], k:[11,10,12,12,11,12,9,14,13,15], w1:3, pre:15.1, later:20.0 },
+  'The Drift':         { m:[0,0,0,0,0,1,2,1,1,1], t:[1,1,1,1,1,0,1,1,1,2], k:[5,5,6,5,5,5,4,5,6,5],   w1:2, pre:6.2,  later:8.1 },
+  'Halfmoon':          { m:[0,0,0,0,0,0,2,2,1,0], t:[3,3,3,4,2,3,3,2,2,1], k:[8,7,8,8,9,8,6,5,5,7],   w1:2, pre:11.0, later:8.9 },
+  'Sgt. Bulwark':      { m:[0,0,0,0,0,0,2,1,2,2], t:[2,2,2,2,3,2,3,1,2,1], k:[7,7,8,7,5,7,5,8,7,8],   w1:2, pre:9.0,  later:10.4 },
+  'Ironvale':          { m:[0,0,0,0,1,0,1,2,2,2], t:[2,3,1,2,1,1,3,2,1,1], k:[6,5,8,6,5,7,5,6,8,9],   w1:2, pre:8.1,  later:10.7 },
+  'Sgt. Falkirk':      { m:[1,1,0,0,0,0,2,2,2,2], t:[0,1,3,2,2,2,2,2,2,3], k:[9,8,8,8,7,8,7,9,11,11], w1:2, pre:10.0, later:14.4 },
+  'The Gale':          { m:[1,0,0,1,1,0,3,2,2,2], t:[2,3,3,2,1,3,3,3,4,3], k:[10,9,10,11,11,10,9,12,14,16], w1:2, pre:13.0, later:18.5 },
+  'Corporal Ashgrove': { m:[0,0,1,0,0,0,1,1,1,1], t:[2,2,2,2,2,2,3,2,1,1], k:[8,9,7,7,8,8,6,5,5,5],   w1:1, pre:10.0, later:7.0 },
+  'The Longcast':      { m:[0,1,0,0,0,0,1,1,2,1], t:[2,1,1,2,2,2,2,1,2,1], k:[5,5,7,5,5,5,5,6,5,7],   w1:1, pre:7.1,  later:9.3 },
+  'Cindermark':        { m:[0,0,1,0,0,0,1,1,2,1], t:[2,1,1,3,2,1,3,2,2,2], k:[7,8,6,7,7,8,6,8,8,9],   w1:1, pre:9.0,  later:11.1 },
+  'Captain Vantage':   { m:[0,1,0,1,0,0,1,2,1,2], t:[2,2,4,3,3,3,4,2,3,3], k:[10,10,8,7,9,9,8,11,13,13], w1:1, pre:12.1, later:17.8 }
+};
+const INFO = {
+  'Captain Vantage': ['Mr. Ambrose', 'Hillcrest'], 'Cindermark': ['Farid Haddad', 'Mill District'],
+  'Corporal Ashgrove': ['Yusuf Demir', 'Northfield'], 'Farlight': ['Linda Pruitt', 'Uptown'],
+  'Halfmoon': ['Simone Fischer', 'Westbury'], 'Ironvale': ['Teresa Alvarez', 'Riverside'],
+  'Meteor Mite': ['Kip', 'Eastgate'], 'Nightwell': ['Marjorie Sung', 'Midtown'],
+  'Sgt. Bulwark': ['Halloran', 'Foundry Row'], 'Sgt. Falkirk': ['Owen Bramwell', 'Kingsbridge'],
+  'Stormwrack': ['Renata Kovač', 'Southport'], 'The Drift': ['Beatrice Calloway', 'Greenway'],
+  'The Gale': ['Kip', 'Eastgate'], 'The Longcast': ['Graham Petrov', 'Lakeshore'],
+  'The Undertow': ['Desmond Okafor', 'Harborside'], 'Vesper': ['Aunt Dot', 'Old Town']
+};
+const ORDER = Object.keys(DATA); // already ordered by first-week misses, then later pings
+
+/* ---------- one panel ---------- */
+const YMAX = 22;
+function panel(name, host, quiet) {
+  const d = DATA[name];
+  const box = document.createElement('div'); box.className = 'panel' + (quiet ? ' quiet' : '');
+  const ph = document.createElement('div'); ph.className = 'ph';
+  const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = name;
+  const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = INFO[name][0] + ' · ' + INFO[name][1];
+  const stat = document.createElement('div'); stat.className = 'stat';
+  const b = document.createElement('b'); b.textContent = d.pre.toFixed(0) + ' → ' + d.later.toFixed(0);
+  const s1 = document.createElement('span'); s1.textContent = ' pings a week';
+  stat.append(b, s1);
+  const stat2 = document.createElement('div'); stat2.className = 'stat';
+  const b2 = document.createElement('b'); b2.textContent = d.w1;
+  const s2 = document.createElement('span'); s2.textContent = (d.w1 === 1 ? ' miss' : ' misses') + ' in week 1 (12–18 Aug)';
+  stat2.append(b2, s2);
+  ph.append(nm, meta, stat, stat2); box.appendChild(ph);
+
+  const W = 220, H = 128, L = 22, R = 4, T = 6, B = 20;
+  const pw = W - L - R, ph2 = H - T - B, bw = pw / 10;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
+    'aria-label': name + ': weekly pings by outcome. Pings a week went from ' + d.pre.toFixed(0) + ' before 12 Aug to ' + d.later.toFixed(0) + ' after 19 Aug, with ' + d.w1 + ' misses in the first week.' }, box);
+  const y = v => T + ph2 - (v / YMAX) * ph2;
+  [0, 10, 20].forEach(v => {
+    el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: v === 0 ? 'axisline' : 'gridline' }, svg);
+    text(svg, L - 4, y(v) + 3, v, 't2', { 'text-anchor': 'end' });
+  });
+  const stack = [['m', '--missed', 'missed'], ['t', '--turned', 'turned down'], ['k', '--taken', 'taken']];
+  for (let i = 0; i < 10; i++) {
+    const cx = L + bw * i + bw / 2;
+    const vals = stack.map(s => d[s[0]][i]);
+    const segs = stack.map((s, j) => ({ v: vals[j], c: s[1] })).filter(s => s.v > 0);
+    let acc = 0;
+    segs.forEach((s, j) => {
+      const yb = y(acc), yt = y(acc + s.v); acc += s.v;
+      const yb2 = yb - (j > 0 ? 1 : 0), yt2 = yt + (j < segs.length - 1 ? 1 : 0), x0 = cx - 6, x1 = cx + 6, h = yb2 - yt2;
+      const style = 'fill:var(' + s.c + ')';
+      if (j === segs.length - 1) {
+        const r = Math.min(3, h / 2);
+        el('path', { d: `M${x0},${yb2} L${x0},${yt2 + r} Q${x0},${yt2} ${x0 + r},${yt2} L${x1 - r},${yt2} Q${x1},${yt2} ${x1},${yt2 + r} L${x1},${yb2} Z`, style }, svg);
+      } else el('rect', { x: x0, y: yt2, width: 12, height: Math.max(h, 0.5), style }, svg);
+    });
+    const total = vals[0] + vals[1] + vals[2];
+    const hit = el('rect', { x: L + bw * i, y: T, width: bw, height: H - T - 2, class: 'hit' }, svg);
+    bindTip(hit, name + ' · week of ' + WEEKS[i] + ' · ' + total + ' pings', [
+      { v: '--taken', value: vals[2], name: 'taken' },
+      { v: '--turned', value: vals[1], name: 'turned down' },
+      { v: '--missed', value: vals[0], name: 'missed' }]);
+  }
+  [0, 6, 9].forEach(i => text(svg, L + bw * i + bw / 2, H - B + 12, WEEKS[i], 't2', { 'text-anchor': i === 9 ? 'end' : (i === 0 ? 'start' : 'middle') }));
+  const xr = L + bw * 6 + bw * (2 / 7);
+  el('line', { x1: xr, x2: xr, y1: T, y2: y(0), style: 'stroke:var(--ink2);stroke-width:1' }, svg);
+  host.appendChild(box);
+}
+ORDER.forEach((n, i) => panel(n, document.getElementById(i < 4 ? 'gridQuiet' : 'gridOthers'), i < 4));
+
+/* ---------- table view ---------- */
+(function () {
+  const host = document.getElementById('tables');
+  const t = document.createElement('table');
+  const head = t.createTHead().insertRow();
+  ['Responder', 'Handler', 'Area', 'Misses, week 1', 'Pings a week before', 'Pings a week later'].forEach((h, i) => {
+    const th = document.createElement('th'); th.textContent = h; if (i > 2) th.className = 'num'; head.appendChild(th); });
+  const tb = t.createTBody();
+  ORDER.forEach(n => {
+    const tr = tb.insertRow();
+    [n, INFO[n][0], INFO[n][1], DATA[n].w1, DATA[n].pre, DATA[n].later].forEach((c, i) => {
+      const td = tr.insertCell(); td.textContent = c; if (i > 2) td.className = 'num'; });
+  });
+  host.appendChild(t);
+  const t2 = document.createElement('table');
+  const h2 = t2.createTHead().insertRow();
+  ['Responder'].concat(WEEKS).forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i) th.className = 'num'; h2.appendChild(th); });
+  const b2 = t2.createTBody();
+  ORDER.forEach(n => {
+    const tr = b2.insertRow(); const d = DATA[n];
+    tr.insertCell().textContent = n + ' (missed / total)';
+    for (let i = 0; i < 10; i++) { const td = tr.insertCell(); td.className = 'num'; td.textContent = d.m[i] + ' / ' + (d.m[i] + d.t[i] + d.k[i]); }
+  });
+  const lab = document.createElement('p'); lab.className = 'note'; lab.textContent = 'Missed pings out of total pings, per week';
+  host.append(lab, t2);
+})();
+</script>
+</body>
+</html>

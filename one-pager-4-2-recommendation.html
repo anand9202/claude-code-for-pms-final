@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook Dispatch: Release 4.2 recommendation and what we need confirmed</title>
+<style>
+  :root { color-scheme: light dark; }
+  .doc {
+    --surface-1: #ffffff; --page: #f9f9f9; --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --accent: #f47230; --border: rgba(11,11,11,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .doc {
+      --surface-1: #191919; --page: #0b0b0b; --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #303030; --accent: #e76624; --border: rgba(255,255,255,0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+  .page { max-width: 794px; margin: 24px auto; background: var(--surface-1); border: 1px solid var(--border);
+          border-radius: 8px; padding: 36px 44px 30px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 4px; }
+  h1 { font-size: 21px; margin: 0; font-weight: 700; letter-spacing: -0.2px; }
+  .meta { color: var(--ink2); font-size: 12px; margin-top: 4px; }
+  section { display: grid; grid-template-columns: 140px 1fr; gap: 0 20px; padding: 11px 0; border-bottom: 1px solid var(--grid); }
+  section:last-of-type { border-bottom: 0; }
+  h2 { font-size: 13px; margin: 0; font-weight: 650; }
+  h2 span { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--surface-1);
+            font-size: 11px; text-align: center; line-height: 20px; margin-right: 8px; }
+  p { margin: 0; font-size: 12.5px; }
+  b { font-weight: 650; }
+  table { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+  th, td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; font-size: 11px; }
+  td.who { font-weight: 650; white-space: nowrap; padding-right: 12px; border-bottom: 0; }
+  tr:last-child td { border-bottom: 0; }
+  .foot { color: var(--ink2); font-size: 10.5px; border-top: 1px solid var(--grid); padding-top: 8px; margin-top: 2px; }
+  @media (max-width: 640px) { .page { padding: 24px 20px; } section { grid-template-columns: 1fr; gap: 6px; } }
+  @media print {
+    body { background: #fff; color: #191919; }
+    .page { margin: 0; border: 0; border-radius: 0; max-width: none; padding: 0; background: #fff; }
+    @page { size: A4; margin: 10mm; }
+    h1 { font-size: 19px; }
+    p { font-size: 11.5px; line-height: 1.42; }
+    table { font-size: 10.5px; }
+    th, td { padding: 2px 6px 2px 0; }
+    section { padding: 7px 0; grid-template-columns: 120px 1fr; }
+    .meta, .foot { font-size: 10px; }
+  }
+</style>
+</head>
+<body class="doc">
+<div class="page">
+  <header>
+    <h1>Release 4.2: recommendation and what we need confirmed</h1>
+    <div class="meta">For Helen, Marcus, Nadia, Wen Li and Ravi · From the Dispatch PM · Draft · The cause is a working hypothesis; your answers below decide whether the recommendation stands</div>
+  </header>
+
+  <section>
+    <h2><span>1</span>Where we are</h2>
+    <p>Since 4.2 shipped on 12 Aug, missed pings rose from about 4 to 21–38 a week while turned-down pings stayed flat, and acceptance fell from about 77% to 54%, recovering to 73% by the week of 31 Aug. Four of 16 responders fell from about 49 to 3 combined pings a week, and each had four or more misses in the first week. Tickets and interviews match this: 15 “gone before they could answer” and 30 “quiet responder” tickets, none before the release.</p>
+  </section>
+
+  <section>
+    <h2><span>2</span>Recommendation</h2>
+    <p>Restore the ping wait from 60s to 90s, after telling Marcus about the <code>config.py</code> change and getting Helen’s agreement. If Wen Li confirms the ranking rules in section 3, also make a missed ping cost less than a refusal and let the recent-acceptance score recover, so the quiet four can climb back. Tell handlers what the wait is, because several tickets ask whether there is “a set time to answer”.</p>
+  </section>
+
+  <section>
+    <h2><span>3</span>What we need from each of you</h2>
+    <table>
+      <thead><tr><th>Who</th><th>Question or decision</th><th>What it changes</th></tr></thead>
+      <tbody>
+        <tr><td class="who" rowspan="4">Wen Li</td><td>Does a missed ping cost the same 0.12 as a turned-down one?</td><td>If yes, a slow reply is punished like a refusal, which supports softening it.</td></tr>
+        <tr><td>Does the recent-acceptance score ever recover, and was that intended?</td><td>Decides whether the quiet four can recover without a fix.</td></tr>
+        <tr><td>Is the 0.12 applied to the raw acceptance score or the final score, given the weight fell from 0.40 to 0.25?</td><td>Sets the size of the penalty and whether the 4.2 weights softened it.</td></tr>
+        <tr><td>Was applying the 4.2 weights to responders who had been turning pings down deliberate (Marcus’s 14 Aug question)?</td><td>Tells us whether this was a design choice or a side effect.</td></tr>
+        <tr><td class="who" rowspan="3">Ravi</td><td>Weekly acceptance, missed and turned-down counts for August in earlier years.</td><td>Shows how much of the dip is seasonal.</td></tr>
+        <tr><td>Seconds from ping to reply for each ping, 29 Jun – 6 Sep, if logged.</td><td>Tests the 60s explanation: did replies between 60 and 90 seconds disappear?</td></tr>
+        <tr><td>Do my weekly numbers match your weekly acceptance report?</td><td>Confirms we are working from the same baseline of about 77%.</td></tr>
+        <tr><td class="who" rowspan="2">Marcus</td><td>Is there any reason not to restore the 90s wait in <code>config.py</code>?</td><td>Clears the revert with engineering before I propose it.</td></tr>
+        <tr><td>Can engineering pull ping response times if Ravi cannot?</td><td>Provides the missing evidence for the 60s explanation.</td></tr>
+        <tr><td class="who">Nadia</td><td>Does my split of 30 “quiet” and 15 “gone before answer” tickets match your breakdown, and who tells handlers what the ping wait is?</td><td>Confirms the support picture and the handler message.</td></tr>
+        <tr><td class="who" rowspan="2">Helen</td><td>Do you agree to restoring the 90s wait if the answers above support it?</td><td>Lets the revert go ahead once Marcus is clear.</td></tr>
+        <tr><td>Which items cut from 4.2 are still Q3 commitments?</td><td>Settles the open roadmap item from Priya.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span>4</span>Caveats</h2>
+    <p>The 60s mechanism and the rank penalty are a hypothesis: the data has no response times or ranking scores, and the 4.2 changes landed together, so we cannot separate them yet. Restoring 90s should cut missed pings but may not bring the quiet four back without the recovery fix. Callouts were still about 9% below baseline at the end of August, so some of the dip may be seasonal.</p>
+  </section>
+
+  <section>
+    <h2><span>5</span>Next steps</h2>
+    <p>Please send answers by day 7 of my plan, so I can separate the causes and hold the 4.2 regroup with Marcus and Nadia in days 8–10. I will take the recommendation to Helen by day 14, with the revert and any ranking change confirmed or dropped. We will call it working when missed pings return to about 4 a week, the quiet four to about 12 pings a week each, and acceptance to about 77%.</p>
+  </section>
+
+  <div class="foot">Sources: rook-database (pings, 29 Jun – 6 Sep 2026; support_tickets, 29 Jun – 7 Sep 2026), four console-redesign interviews (wiki), routing code. Ticket categories are keyword-grouped and approximate.</div>
+</div>
+</body>
+</html>
