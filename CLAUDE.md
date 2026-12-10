@@ -216,9 +216,29 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   columns, a day-by-day timeline with an Interviews lane, a theme matrix
   linking interviews to tickets, and a table linking each signal to 4.2 and
   the hypothesis. Built with the dataviz skill, validated in light and dark.
-- Next: ask Wen Li the open questions, get earlier Augusts from Ravi, and run
-  the order-of-events check (do the four's misses come before their ping
-  decline?).
+- **Pings check (established, database):** weekly acceptance 76.7, 77.1,
+  76.4, 75.0, 77.6, 77.9 before, then 54.2 (10 Aug), 65.8, 66.7, 72.7 (31 Aug).
+  Missed pings 2-6 a week before, then 38, 28, 24, 21; turned-down flat.
+  The quiet four (Vesper, The Undertow, Meteor Mite, Farlight) each had 4+
+  misses in 12-18 Aug and none of the other 12 collapsed: combined pings
+  about 49 to 3 a week. Dose-response by first-week misses (4+: 12.2 to 1.9;
+  3: 14.1 to 18.9; 2: 9.6 to 11.8; 1: 9.6 to 11.3). The 4-miss cutoff was
+  read off the data afterwards, so it is a lead, not a rule. This is the
+  order-of-events check: misses came first.
+- **Deliverables in this folder:** `pings-summary-4-2.html`,
+  `pings-by-responder-4-2.html` (16 small multiples, quiet four first),
+  `one-pager-4-2-strategy.html` (5 sections, 3 sentences each),
+  `one-pager-4-2-recommendation.html` (for Helen, Marcus, Nadia, Wen Li,
+  Ravi) and `strategy-hype-video-45s.mp4`.
+- **Recommendation (hypothesis-based, with caveats):** restore the ping wait
+  to 90s (tell Marcus first, Helen agrees); if Wen Li confirms, soften the
+  missed-ping penalty and let it recover; tell handlers what the wait is.
+  Success = missed about 4 a week, quiet four about 12 pings a week each,
+  acceptance about 77%. Timing: answers by day 7, regroup days 8-10, to
+  Helen by day 14.
+- **Still open:** Wen Li's answers (penalty on raw vs final score, recovery,
+  missed vs turned down, handler comms); Ravi's earlier Augusts and response
+  times; Marcus's 14 Aug question.
 
 ### Output preferences (how I like findings shown)
 Taken from what I asked for in Module 2; follow these unless I say otherwise.
@@ -236,5 +256,15 @@ Taken from what I asked for in Module 2; follow these unless I say otherwise.
   shown in the preview panel (render it, don't just name the path). Use the
   dataviz skill: one-hue-per-job color, light and dark mode, hover tooltips,
   a "view as table" fallback, and a screenshot check before sharing.
+- **Per-item views:** when a finding is about several responders, show one
+  small panel each with a shared scale, the affected ones first and
+  highlighted.
+- **One-pagers:** fixed section list, at most 3 sentences per section, prints
+  on one A4 page (check the PDF page count). Before writing a document for
+  readers, interview me on audience, purpose and tone first.
+- **Recommend with caveats:** state the recommendation, label what is
+  established vs hypothesis, and list asks per person (who, what, by when).
+- **Video:** when asked, build it from the named source document, same
+  sections and wording, 45s unless told otherwise.
 - **Keep it in this folder.** Don't publish outside this directory (see
   Session scope).
