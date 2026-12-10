@@ -73,10 +73,11 @@
     <table>
       <thead><tr><th>Who</th><th>Question or decision</th><th>What it changes</th></tr></thead>
       <tbody>
-        <tr><td class="who" rowspan="4">Wen Li</td><td>Does a missed ping cost the same 0.12 as a turned-down one?</td><td>If yes, a slow reply is punished like a refusal, which supports softening it.</td></tr>
+        <tr><td class="who" rowspan="5">Wen Li</td><td>Does a missed ping cost the same 0.12 as a turned-down one?</td><td>If yes, a slow reply is punished like a refusal, which supports softening it.</td></tr>
         <tr><td>Does the recent-acceptance score ever recover, and was that intended?</td><td>Decides whether the quiet four can recover without a fix.</td></tr>
         <tr><td>Is the 0.12 applied to the raw acceptance score or the final score, given the weight fell from 0.40 to 0.25?</td><td>Sets the size of the penalty and whether the 4.2 weights softened it.</td></tr>
         <tr><td>Was applying the 4.2 weights to responders who had been turning pings down deliberate (Marcus’s 14 Aug question)?</td><td>Tells us whether this was a design choice or a side effect.</td></tr>
+        <tr><td>Does the proximity score use a responder’s live location or their home area, and how good is the closest-responder match?</td><td>Tests whether raised proximity weight (0.45 to 0.60) sends work to the same few responders.</td></tr>
         <tr><td class="who" rowspan="3">Ravi</td><td>Weekly acceptance, missed and turned-down counts for August in earlier years.</td><td>Shows how much of the dip is seasonal.</td></tr>
         <tr><td>Seconds from ping to reply for each ping, 29 Jun – 6 Sep, if logged.</td><td>Tests the 60s explanation: did replies between 60 and 90 seconds disappear?</td></tr>
         <tr><td>Do my weekly numbers match your weekly acceptance report?</td><td>Confirms we are working from the same baseline of about 77%.</td></tr>
@@ -91,7 +92,7 @@
 
   <section>
     <h2><span>4</span>Caveats</h2>
-    <p>The 60s mechanism and the rank penalty are a hypothesis: the data has no response times or ranking scores, and the 4.2 changes landed together, so we cannot separate them yet. Restoring 90s should cut missed pings but may not bring the quiet four back without the recovery fix. Callouts were still about 9% below baseline at the end of August, so some of the dip may be seasonal.</p>
+    <p>The 60s mechanism and the rank penalty are a hypothesis: the data has no response times, ranking scores or location at the moment of a ping (so proximity matching is untested), and the 4.2 changes landed together, so we cannot separate them yet. Restoring 90s should cut missed pings but may not bring the quiet four back without the recovery fix. Callouts were still about 9% below baseline at the end of August, so some of the dip may be seasonal.</p>
   </section>
 
   <section>
