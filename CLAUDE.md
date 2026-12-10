@@ -231,7 +231,29 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   `pings-by-responder-4-2.html` (16 small multiples, quiet four first),
   `one-pager-4-2-strategy.html` (5 sections, 3 sentences each),
   `one-pager-4-2-recommendation.html` (for Helen, Marcus, Nadia, Wen Li,
-  Ravi) and `strategy-hype-video-45s.mp4`.
+  Ravi) and `strategy-hype-video-45s.mp4`. Also:
+  `responder-journey-farlight-4-2.html` (one responder's pings and tickets in
+  order, five steps linked to 4.2), `responders-compared-4-2.html` (heatmap,
+  scatter, dumbbell and table for all 16, click for detail) and
+  `responder-lenses-4-2.html` (six lenses: volume, misses, refusals,
+  tickets, capability tags, handler and area).
+- **Responder comparison (established, database):** quiet four = Vesper,
+  Farlight, The Undertow, Meteor Mite. Pings a week combined 48.7 to 15.1;
+  the other 12 went 123.9 to 149.4. Quiet four's pings missed since 12 Aug:
+  33 of 56, against 77 of 555 for the other 12. Farlight: 75 pings before
+  (55 taken, 3 missed), 11 after (7 missed, 2 taken), 11 tickets from Linda
+  Pruitt from 17 Aug, all open. Kip handles Meteor Mite (quiet) and The Gale
+  (up), so the handler doesn't line up with who went quiet.
+- **Capability tags (lead, not a cause):** all four of the quiet four carry
+  hazmat-tolerant, and no other tag is on all four. But 8 of 16 responders
+  carry it and 4 of those kept their pings. Not tested: whether hazmat
+  callouts get slower answers (the callouts table has no required-tags
+  column). New question for Wen Li.
+- **Gap, location (not tested):** the data has no response times, ranking
+  scores or location at the moment of a ping, so whether proximity matching
+  picks the closest responder is untested. Proximity weight rose 0.45 to
+  0.60. Ask Wen Li whether proximity uses live location or home area. Added
+  to both one-pagers and the ticket timeline.
 - **Recommendation (hypothesis-based, with caveats):** restore the ping wait
   to 90s (tell Marcus first, Helen agrees); if Wen Li confirms, soften the
   missed-ping penalty and let it recover; tell handlers what the wait is.
@@ -239,7 +261,8 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   acceptance about 77%. Timing: answers by day 7, regroup days 8-10, to
   Helen by day 14.
 - **Still open:** Wen Li's answers (penalty on raw vs final score, recovery,
-  missed vs turned down, handler comms); Ravi's earlier Augusts and response
+  missed vs turned down, handler comms, live location vs home area for
+  proximity, whether hazmat callouts behave differently); Ravi's earlier Augusts and response
   times; Marcus's 14 Aug question.
 
 ### Output preferences (how I like findings shown)
@@ -260,7 +283,18 @@ Taken from what I asked for in Module 2; follow these unless I say otherwise.
   a "view as table" fallback, and a screenshot check before sharing.
 - **Per-item views:** when a finding is about several responders, show one
   small panel each with a shared scale, the affected ones first and
-  highlighted.
+  highlighted. For comparing all of them, use a heatmap sorted by change,
+  a scatter, a before/after dumbbell and a click-for-detail panel; for a
+  deeper look, one responder's journey (every ping and ticket in order,
+  then numbered steps with a big number each).
+- **Lenses:** when I give a list of lenses, build them as tabs on one page
+  that re-sort and re-colour the same cards, with a short summary line per
+  item and a table fallback. Confirm an undefined list ("six lenses") with
+  me before building.
+- **Corrections:** if a new result contradicts something I was told or saved
+  earlier, say so plainly and fix it in this file.
+- **Readability:** prefer cards with one big number over dense paragraphs
+  when I ask for something "more readable".
 - **One-pagers:** fixed section list, at most 3 sentences per section, prints
   on one A4 page (check the PDF page count). Before writing a document for
   readers, interview me on audience, purpose and tone first.
