@@ -285,7 +285,32 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   that it alone explains the collapse to about 1.5 pings a week is not
   supported yet. Not tested: whether responders in a region score close
   together; needs real ranking scores.
-- **Still open:** Wen Li's answers (was the same penalty for missed and
+- **4.2 written requirements vs the code (established, wiki 4.2 page, Q3
+  roadmap, CHANGELOG, `config.py`):** every 4.2 requirement is a one-line
+  roadmap item or release note; no brief, acceptance criteria or success
+  measure exists for any of them.
+  - **Aligned:** "weight proximity more heavily" (0.45 to 0.60); "proximity
+    weighted more heavily relative to recent acceptance" (acceptance 0.40
+    to 0.25; the roadmap line only says raise proximity, so cutting
+    acceptance goes slightly beyond it, though the release page and
+    changelog record it); "ping timeout tuning" (90s to 60s, no target
+    value or reasoning written down).
+  - **Not found in this code:** Availability Confidence (Committed for 4.2,
+    "show a confidence score alongside stated availability"). It is not in
+    `availability.py`, the changelog or the release notes. It may live in the
+    console, so "not in the routing code", not "not built". Ask Helen or
+    Marcus where it stands.
+  - **Can't check here:** console filter persistence (changelog says "not in
+    this service") and the three defect fixes (duplicate push, capability
+    tag order, coverage report time zone), which the changelog doesn't list.
+  - **Not covered by any requirement:** whether a timeout should cost the
+    same as a refusal (code: yes); whether the new weights apply to
+    responders who have been turning jobs down (Marcus's 14 Aug question;
+    the config doesn't distinguish); any expected effect on acceptance; and
+    the two changes interacting (a shorter wait means more misses, each
+    counted against the responder). The gap is in the requirements, not a
+    code deviation. It fits the quiet-four pattern but is not proven.
+- **Still open:** Availability Confidence status (Helen or Marcus); Wen Li's answers (was the same penalty for missed and
   turned down intended, should the score recover, why pings fell so far if
   a miss costs 0.03, live location vs home area for proximity, whether
   hazmat callouts behave differently); Ravi's earlier Augusts and response
