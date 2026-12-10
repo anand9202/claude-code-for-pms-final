@@ -165,7 +165,9 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   77% to 54% in the week of 10 Aug and had recovered to 73% by 31 Aug. Four
   of 16 responders (Vesper, The Undertow, Meteor Mite, Farlight) fell from
   about 49 to 3 pings a week combined; the other 12 absorbed the load. They
-  share no area or capability tag. Callouts also dipped about 20% in the
+  share no area, and no tag except hazmat-tolerant (all four carry it, but
+  so do 4 of the other 12, who kept their pings: a lead, not a cause).
+  Callouts also dipped about 20% in the
   week of 10 Aug and were still about 9% below baseline on 31 Aug.
 - **Established (tickets):** 15 "gone before they could answer" tickets
   from 11 responders, none before 12 Aug; 30 "quiet responder" tickets

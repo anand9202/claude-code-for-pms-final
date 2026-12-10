@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All 16 responders compared: before and after Release 4.2</title>
+<style>
+  :root { color-scheme: light dark; }
+  .viz-root { --surface-1:#fff; --page:#f9f9f9; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2;
+    --taken:#257de0; --turned:#a8a8a8; --missed:#f47230; --border:rgba(11,11,11,.10); }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root {
+    --surface-1:#191919; --page:#0b0b0b; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+    --taken:#338ced; --turned:#6f6f6f; --missed:#e76624; --border:rgba(255,255,255,.10); } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.45; }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; font-weight:650; } .sub { color:var(--ink2); font-size:14px; margin:0 0 18px; }
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 2px; font-weight:650; } .desc { color:var(--ink2); font-size:13px; margin:0 0 12px; }
+  .take { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+  .tk { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+  .tk .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; } .tk .l { font-size:13px; } .tk .n { color:var(--ink2); font-size:12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 8px; font-size:13px; color:var(--ink2); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; } .legend i { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  svg { width:100%; height:auto; display:block; overflow:visible; } svg text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .t2 { fill:var(--ink2); } .t1 { fill:var(--ink); } .gridline { stroke:var(--grid); } .axisline { stroke:var(--axis); }
+  .row { cursor:pointer; } .row:hover rect.bg, .row:focus rect.bg { fill:var(--ink); fill-opacity:.06; } .row:focus { outline:none; }
+  .sel rect.bg { fill:var(--ink); fill-opacity:.08; }
+  #tip { position:fixed; z-index:10; pointer-events:none; display:none; max-width:270px; background:var(--surface-1); color:var(--ink);
+    border:1px solid var(--border); box-shadow:0 4px 18px rgba(0,0,0,.18); border-radius:8px; padding:8px 10px; font-size:12px; }
+  #tip .h { font-weight:650; margin-bottom:2px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .two .card { margin:0; }
+  table { border-collapse:collapse; width:100%; font-size:13px; } th,td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--grid); }
+  th { color:var(--ink2); font-weight:600; font-size:12px; } td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.q td:first-child { border-left:3px solid var(--missed); } tr.clk { cursor:pointer; } tr.clk:hover { background:rgba(128,128,128,.08); }
+  .note { color:var(--ink2); font-size:12px; margin-top:10px; }
+  #detail h2 { margin-bottom:4px; } .dgrid { display:grid; grid-template-columns:260px 1fr; gap:20px; align-items:start; }
+  .dk { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .dk div { border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+  .dk a { display:block; font-size:18px; font-weight:650; }
+  .dk b { display:block; font-size:18px; font-variant-numeric:tabular-nums; } .dk span { font-size:12px; color:var(--ink2); }
+  a { color:var(--taken); } details { margin-top:12px; font-size:13px; } summary { cursor:pointer; color:var(--ink2); }
+  @media (max-width:760px){ .take,.two,.dgrid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <h1>All 16 responders, before and after Release 4.2</h1>
+  <p class="sub">Rook Dispatch · pings 29 Jun – 6 Sep 2026 · before = 29 Jun – 11 Aug (6.3 weeks), after = 12 Aug – 6 Sep (3.7 weeks) · click any responder to see their detail</p>
+
+  <div class="take" id="take"></div>
+
+  <div class="card">
+    <h2>1 · Who went dark, who absorbed the work</h2>
+    <p class="desc">Pings per week for each responder, sorted by change. Darker blue means more pings; orange marks the responders whose pings collapsed. The release landed on Wednesday of the week of 10 Aug.</p>
+    <svg id="heat" role="img" aria-label="Heatmap of pings per week for 16 responders"></svg>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>2 · Early misses and what came next</h2>
+      <p class="desc">Each dot is one responder: misses in the first week after release (across) against the change in pings per week (up/down).</p>
+      <svg id="sc" role="img" aria-label="Scatter of first-week misses against change in weekly pings"></svg>
+      <p class="note">The 4-miss cutoff was read off the data afterwards, so it is a lead, not a rule.</p>
+    </div>
+    <div class="card">
+      <h2>3 · Pings per week, before to after</h2>
+      <p class="desc">Grey is before, the dot is after. Responders with the largest drops come first.</p>
+      <svg id="db" role="img" aria-label="Dumbbell chart of pings per week before and after for each responder"></svg>
+    </div>
+  </div>
+
+  <div class="card" id="detail" style="margin-top:16px">
+    <h2 id="dname"></h2>
+    <p class="desc" id="dsub"></p>
+    <div class="dgrid"><div class="dk" id="dk"></div><div><div class="legend"><span><i style="background:var(--taken)"></i>taken</span><span><i style="background:var(--turned)"></i>turned down</span><span><i style="background:var(--missed)"></i>missed</span></div><svg id="dc" role="img" aria-label="Weekly pings by outcome for the selected responder"></svg></div></div>
+    <p class="note" id="dnote"></p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>4 · The comparison table</h2>
+    <p class="desc">Same numbers as the charts. Click a row for detail.</p>
+    <table id="tbl"></table>
+    <p class="note">Established from the database: ping counts and outcomes. Tickets are keyword-grouped and approximate, and undercount (Vesper and Meteor Mite dropped but have no tickets). Hypothesis, not a finding: the 60s wait turns slow replies into missed pings and a missed ping lowers rank without recovering. Not tested: response times, ranking scores and location at the moment of a ping (none in the data), and seasonality.</p>
+  </div>
+</div>
+<div id="tip" role="status"></div>
+<script>
+const R=[{"n": "Captain Vantage", "pre": 76, "prem": 2, "pred": 18, "post": 59, "postm": 6, "postd": 11, "w1": 1, "h": "Mr. Ambrose", "a": "Hillcrest", "tix": 1, "wk": [[10, 2, 0], [10, 2, 1], [8, 4, 0], [7, 3, 1], [9, 3, 0], [9, 3, 0], [8, 4, 1], [11, 2, 2], [13, 3, 1], [13, 3, 2]]}, {"n": "Cindermark", "pre": 57, "prem": 1, "pred": 11, "post": 42, "postm": 5, "postd": 8, "w1": 1, "h": "Farid Haddad", "a": "Mill District", "tix": 1, "wk": [[7, 2, 0], [8, 1, 0], [6, 1, 1], [7, 3, 0], [7, 2, 0], [8, 1, 0], [6, 3, 1], [8, 2, 1], [8, 2, 2], [9, 2, 1]]}, {"n": "Corporal Ashgrove", "pre": 63, "prem": 1, "pred": 13, "post": 29, "postm": 4, "postd": 6, "w1": 1, "h": "Yusuf Demir", "a": "Northfield", "tix": 3, "wk": [[8, 2, 0], [9, 2, 0], [7, 2, 1], [7, 2, 0], [8, 2, 0], [8, 2, 0], [6, 3, 1], [5, 2, 1], [5, 1, 1], [5, 1, 1]]}, {"n": "Farlight", "pre": 75, "prem": 3, "pred": 17, "post": 11, "postm": 7, "postd": 2, "w1": 4, "h": "Linda Pruitt", "a": "Uptown", "tix": 11, "wk": [[9, 3, 0], [9, 3, 0], [8, 2, 1], [9, 2, 1], [10, 3, 0], [8, 3, 1], [4, 2, 4], [0, 1, 2], [0, 0, 1], [0, 0, 0]]}, {"n": "Halfmoon", "pre": 69, "prem": 0, "pred": 19, "post": 33, "postm": 5, "postd": 7, "w1": 2, "h": "Simone Fischer", "a": "Westbury", "tix": 4, "wk": [[8, 3, 0], [7, 3, 0], [8, 3, 0], [8, 4, 0], [9, 2, 0], [8, 3, 0], [6, 3, 2], [5, 2, 2], [5, 2, 1], [7, 1, 0]]}, {"n": "Ironvale", "pre": 51, "prem": 1, "pred": 11, "post": 39, "postm": 7, "postd": 6, "w1": 2, "h": "Teresa Alvarez", "a": "Riverside", "tix": 1, "wk": [[6, 2, 0], [5, 3, 0], [8, 1, 0], [6, 2, 0], [5, 1, 1], [7, 1, 0], [5, 3, 1], [6, 2, 2], [8, 1, 2], [9, 1, 2]]}, {"n": "Meteor Mite", "pre": 70, "prem": 2, "pred": 20, "post": 14, "postm": 8, "postd": 3, "w1": 4, "h": "Kip", "a": "Eastgate", "tix": 0, "wk": [[7, 4, 0], [9, 3, 0], [6, 4, 0], [7, 3, 1], [9, 2, 1], [8, 3, 0], [4, 2, 4], [1, 1, 2], [0, 1, 1], [0, 0, 1]]}, {"n": "Nightwell", "pre": 95, "prem": 3, "pred": 20, "post": 70, "postm": 8, "postd": 15, "w1": 3, "h": "Marjorie Sung", "a": "Midtown", "tix": 0, "wk": [[11, 3, 1], [10, 4, 0], [12, 2, 1], [12, 3, 1], [11, 4, 0], [12, 3, 0], [9, 5, 2], [14, 2, 2], [13, 5, 2], [15, 4, 2]]}, {"n": "Sgt. Bulwark", "pre": 57, "prem": 0, "pred": 14, "post": 39, "postm": 7, "postd": 6, "w1": 2, "h": "Halloran", "a": "Foundry Row", "tix": 0, "wk": [[7, 2, 0], [7, 2, 0], [8, 2, 0], [7, 2, 0], [5, 3, 0], [7, 2, 0], [5, 3, 2], [8, 1, 1], [7, 2, 2], [8, 1, 2]]}, {"n": "Sgt. Falkirk", "pre": 63, "prem": 2, "pred": 11, "post": 52, "postm": 8, "postd": 8, "w1": 2, "h": "Owen Bramwell", "a": "Kingsbridge", "tix": 2, "wk": [[9, 0, 1], [8, 1, 1], [8, 3, 0], [8, 2, 0], [7, 2, 0], [8, 2, 0], [7, 2, 2], [9, 2, 2], [11, 2, 2], [11, 3, 2]]}, {"n": "Stormwrack", "pre": 82, "prem": 0, "pred": 17, "post": 63, "postm": 9, "postd": 9, "w1": 3, "h": "Renata Kova\u010d", "a": "Southport", "tix": 1, "wk": [[10, 3, 0], [11, 2, 0], [9, 3, 0], [12, 2, 0], [10, 3, 0], [10, 3, 0], [8, 3, 3], [12, 2, 2], [13, 3, 2], [15, 2, 2]]}, {"n": "The Drift", "pre": 39, "prem": 1, "pred": 5, "post": 28, "postm": 5, "postd": 5, "w1": 2, "h": "Beatrice Calloway", "a": "Greenway", "tix": 0, "wk": [[5, 1, 0], [5, 1, 0], [6, 1, 0], [5, 1, 0], [5, 1, 0], [5, 0, 1], [4, 1, 2], [5, 1, 1], [6, 1, 1], [5, 2, 1]]}, {"n": "The Gale", "pre": 82, "prem": 4, "pred": 14, "post": 69, "postm": 8, "postd": 13, "w1": 2, "h": "Kip", "a": "Eastgate", "tix": 0, "wk": [[10, 2, 1], [9, 3, 0], [10, 3, 0], [11, 2, 1], [11, 1, 1], [10, 3, 0], [9, 3, 3], [12, 3, 2], [14, 4, 2], [16, 3, 2]]}, {"n": "The Longcast", "pre": 45, "prem": 1, "pred": 10, "post": 32, "postm": 5, "postd": 6, "w1": 1, "h": "Graham Petrov", "a": "Lakeshore", "tix": 0, "wk": [[5, 2, 0], [5, 1, 1], [7, 1, 0], [5, 2, 0], [5, 2, 0], [5, 2, 0], [5, 2, 1], [6, 1, 1], [5, 2, 2], [7, 1, 1]]}, {"n": "The Undertow", "pre": 75, "prem": 1, "pred": 16, "post": 14, "postm": 9, "postd": 2, "w1": 6, "h": "Desmond Okafor", "a": "Harborside", "tix": 10, "wk": [[9, 3, 0], [9, 2, 0], [9, 2, 1], [10, 3, 0], [10, 2, 0], [9, 3, 0], [4, 2, 5], [1, 1, 2], [0, 0, 1], [0, 0, 1]]}, {"n": "Vesper", "pre": 86, "prem": 3, "pred": 13, "post": 17, "postm": 9, "postd": 3, "w1": 4, "h": "Aunt Dot", "a": "Old Town", "tix": 0, "wk": [[11, 3, 0], [10, 2, 1], [13, 1, 1], [11, 3, 0], [11, 1, 1], [12, 2, 0], [6, 2, 4], [1, 1, 3], [0, 1, 1], [0, 0, 1]]}];
+const NS='http://www.w3.org/2000/svg',MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+const WK=[0,1,2,3,4,5,6,7,8,9].map(i=>{const d=new Date(2026,5,29+7*i);return d.getDate()+' '+MON[d.getMonth()];});
+const PRE_W=44/7, POST_W=26/7;
+R.forEach(r=>{r.b=r.pre/PRE_W;r.f=r.post/POST_W;r.ch=r.f-r.b;r.q=r.w1>=4;});
+R.sort((a,b)=>a.ch-b.ch);
+const Q=R.filter(r=>r.q),O=R.filter(r=>!r.q);
+const avg=(l,k)=>l.reduce((s,r)=>s+r[k],0);
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a||{})e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,cls,ex){const t=el('text',Object.assign({x,y,class:cls,'font-size':11},ex||{}),p);t.textContent=s;return t;}
+const tip=document.getElementById('tip');
+function showTip(e,h,b){tip.replaceChildren();const a=document.createElement('div');a.className='h';a.textContent=h;const c=document.createElement('div');c.textContent=b;tip.append(a,c);tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';tip.style.top=(e.clientY+14)+'px';}
+function hide(){tip.style.display='none';}
+function hov(n,h,b){n.addEventListener('mousemove',e=>showTip(e,h,b));n.addEventListener('mouseleave',hide);}
+const f1=v=>v.toFixed(1);
+
+// takeaways
+(function(){
+  const qb=avg(Q,'b'),qf=avg(Q,'f'),ob=avg(O,'b'),of=avg(O,'f');
+  const items=[[`${f1(qb)} → ${f1(qf)}`,'Quiet four, pings a week combined','Vesper, The Undertow, Meteor Mite, Farlight'],
+   [`${f1(ob)} → ${f1(of)}`,'The other 12, pings a week combined','They absorbed the work'],
+   [`${avg(Q,'postm')} of ${avg(Q,'post')}`,'Quiet four’s pings since 12 Aug that were missed',`against ${avg(O,'postm')} of ${avg(O,'post')} for the other 12`]];
+  document.getElementById('take').replaceChildren(...items.map(([v,l,n])=>{const d=document.createElement('div');d.className='tk';[['v',v],['l',l],['n',n]].forEach(([c,t])=>{const e=document.createElement('div');e.className=c;e.textContent=t;d.appendChild(e);});return d;}));
+})();
+
+let sel=R.find(r=>r.n==='Farlight');
+const rowsAll=[];
+function select(r){sel=r;rowsAll.forEach(([x,g])=>g.classList.toggle('sel',x===r));detail();}
+
+// heatmap
+(function(){
+  const s=document.getElementById("heat"),L=150,RT=60,T=56,rh=26,cw=64,W=L+10*cw+RT,H=T+16*rh+10;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  WK.forEach((w,i)=>tx(s,L+i*cw+cw/2,T-10,w,'t2',{'text-anchor':'middle'}));
+  tx(s,L+10*cw+8,T-10,'Change','t2');
+  const rx=L+6.2*cw;
+  R.forEach((r,i)=>{const y=T+i*rh,g=el('g',{class:'row',tabindex:0,role:'button','aria-label':'Show detail for '+r.n},s);
+    el('rect',{class:'bg',x:0,y,width:W,height:rh,fill:'transparent'},g);
+    if(r.q)el('rect',{x:0,y:y+2,width:4,height:rh-4,fill:'var(--missed)'},g);
+    tx(g,12,y+17,r.n,'t1',{'font-weight':r.q?650:400});
+    r.wk.forEach((c,j)=>{const n=c[0]+c[1]+c[2],p=Math.min(1,n/16);
+      el('rect',{x:L+j*cw+2,y:y+2,width:cw-4,height:rh-4,rx:3,fill:'var(--taken)','fill-opacity':n?0.08+0.8*p:0.0,stroke:n?'none':'var(--grid)'},g);
+      tx(g,L+j*cw+cw/2,y+17,n,n/16>.55?'':'t1',{'text-anchor':'middle',style:n/16>.55?'fill:#fff':''});});
+    tx(g,L+10*cw+8,y+17,(r.ch>0?'+':'')+f1(r.ch),r.q?'t1':'t2',{'font-weight':r.q?650:400});
+    g.addEventListener('click',()=>select(r));g.addEventListener('keydown',e=>{if(e.key==='Enter')select(r);});
+    hov(g,r.n,`${f1(r.b)} → ${f1(r.f)} pings a week; ${r.w1} missed in the first week after release`);rowsAll.push([r,g]);});
+  el('line',{x1:rx,x2:rx,y1:T-20,y2:H-6,stroke:'var(--ink)','stroke-width':1.5,'stroke-dasharray':'4 3'},s);tx(s,rx,T-24,'Release 4.2','t1',{'font-weight':650,'text-anchor':'middle'});
+})();
+
+// scatter
+(function(){
+  const s=document.getElementById('sc'),W=420,H=320,L=44,B=40,T=14,Rg=14;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const X=v=>L+v/7*(W-L-Rg),mn=-12,mx=8,Y=v=>T+(mx-v)/(mx-mn)*(H-T-B);
+  [-10,-5,0,5].forEach(v=>{el('line',{x1:L,x2:W-Rg,y1:Y(v),y2:Y(v),class:v?'gridline':'axisline'},s);tx(s,L-6,Y(v)+4,v,'t2',{'text-anchor':'end'});});
+  for(let v=0;v<=6;v++)tx(s,X(v),H-B+16,v,'t2',{'text-anchor':'middle'});
+  tx(s,(L+W)/2,H-6,'Missed pings in the first week after release','t2',{'text-anchor':'middle'});
+  tx(s,14,H/2,'Change in pings a week','t2',{'text-anchor':'middle',transform:`rotate(-90 14 ${H/2})`});
+  const xs={};
+  R.forEach(r=>{const k=r.w1+'_'+Math.round(r.ch);xs[k]=(xs[k]||0)+1;const off=(xs[k]-1)*7;
+    const c=el('circle',{cx:X(r.w1)+off,cy:Y(r.ch),r:6,fill:r.q?'var(--missed)':'var(--taken)',opacity:.85,stroke:'var(--surface-1)','stroke-width':1.5,class:'row',tabindex:0},s);
+    c.addEventListener('click',()=>select(r));hov(c,r.n,`${r.w1} missed in week one; ${f1(r.b)} → ${f1(r.f)} pings a week`);
+    });
+  tx(s,X(4)-8,Y(-9.2)+22,'Vesper, Farlight, Meteor Mite','t1',{'text-anchor':'middle','font-weight':650});
+  tx(s,X(6),Y(-8.2)-12,'The Undertow','t1',{'text-anchor':'end','font-weight':650});
+  tx(s,X(1.5),Y(-2.2)+22,'Corporal Ashgrove, Halfmoon (mild)','t2');
+})();
+
+// dumbbell
+(function(){
+  const s=document.getElementById('db'),W=420,rh=22,T=8,L=110,H=T+16*rh+26;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const X=v=>L+v/22*(W-L-12);
+  [0,5,10,15,20].forEach(v=>{el('line',{x1:X(v),x2:X(v),y1:T,y2:H-22,class:'gridline'},s);tx(s,X(v),H-8,v,'t2',{'text-anchor':'middle'});});
+  R.forEach((r,i)=>{const y=T+i*rh+rh/2;tx(s,L-8,y+4,r.n,'t1',{'text-anchor':'end','font-weight':r.q?650:400});
+    el('line',{x1:X(r.b),x2:X(r.f),y1:y,y2:y,stroke:r.q?'var(--missed)':'var(--axis)','stroke-width':2},s);
+    el('circle',{cx:X(r.b),cy:y,r:4,fill:'var(--turned)'},s);
+    const c=el('circle',{cx:X(r.f),cy:y,r:5,fill:r.q?'var(--missed)':'var(--taken)',class:'row',tabindex:0},s);c.addEventListener('click',()=>select(r));hov(c,r.n,`${f1(r.b)} → ${f1(r.f)} pings a week`);});
+})();
+
+// detail
+function detail(){
+  const r=sel;document.getElementById('dname').textContent='Detail: '+r.n+(r.q?' (one of the quiet four)':'');
+  document.getElementById('dsub').textContent=`Handler ${r.h} · ${r.a}`;
+  const dk=document.getElementById('dk');dk.replaceChildren();
+  [[f1(r.b)+' → '+f1(r.f),'pings a week'],[`${r.prem} → ${r.postm}`,'missed pings, before vs after'],[`${Math.round(100*r.pred/r.pre)}% → ${Math.round(100*r.postd/r.post)}%`,'turned-down share'],[r.w1,'missed in the first week'],[r.tix,'quiet or gone tickets since 12 Aug (approx.)'],[r.n==='Farlight'?'Open journey':'—','one-responder journey page (Farlight only)']].forEach(([v,l],i)=>{
+    const d=document.createElement('div'),b=document.createElement(i===5&&r.n==='Farlight'?'a':'b');b.textContent=v;if(i===5&&r.n==='Farlight')b.href='responder-journey-farlight-4-2.html';const sp=document.createElement('span');sp.textContent=l;d.append(b,sp);dk.appendChild(d);});
+  const s=document.getElementById('dc');s.replaceChildren();const W=560,H=210,L=30,B=30,T=12;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const mx=18,Y=v=>H-B-v/mx*(H-B-T),bw=(W-L-6)/10;
+  [0,6,12,18].forEach(v=>{el('line',{x1:L,x2:W-6,y1:Y(v),y2:Y(v),class:v?'gridline':'axisline'},s);tx(s,L-6,Y(v)+4,v,'t2',{'text-anchor':'end'});});
+  r.wk.forEach((c,i)=>{const x=L+i*bw+bw*.2,w=bw*.6;let y=Y(0);[[c[0],'var(--taken)'],[c[1],'var(--turned)'],[c[2],'var(--missed)']].forEach(([v,col])=>{if(!v)return;const h=Y(0)-Y(v);y-=h;el('rect',{x,y,width:w,height:h,fill:col},s);});
+    const n=c[0]+c[1]+c[2];tx(s,x+w/2,Y(n)-4,n,'t1',{'text-anchor':'middle'});tx(s,x+w/2,H-12,WK[i],'t2',{'text-anchor':'middle','font-size':10});
+    const h=el('rect',{x:L+i*bw,y:T,width:bw,height:H-B-T,fill:'transparent'},s);hov(h,r.n+', week of '+WK[i],`${c[0]} taken, ${c[1]} turned down, ${c[2]} missed`);});
+  const rx=L+6.2*bw;el('line',{x1:rx,x2:rx,y1:T,y2:H-B,stroke:'var(--ink)','stroke-width':1.5,'stroke-dasharray':'4 3'},s);tx(s,rx-4,T+8,'4.2','t1',{'text-anchor':'end','font-weight':650});
+  document.getElementById('dnote').textContent=r.q?'Missed pings jumped in the first week, and pings stopped soon after. This is the pattern the lock-in hypothesis predicts; it is not proven.':(r.ch>1?'Received more pings after release, consistent with absorbing the work the quiet four stopped getting.':'Little change in pings; misses rose a little but not enough to change how much work arrived.');
+}
+// table
+(function(){
+  const t=document.getElementById('tbl'),h=t.createTHead().insertRow();
+  ['Responder','Handler','Area','Pings/wk before','after','Missed before','after','Missed wk 1','Tickets*'].forEach((x,i)=>{const c=document.createElement('th');c.textContent=x;if(i>2)c.className='num';h.appendChild(c);});
+  const b=t.createTBody();R.forEach(r=>{const tr=b.insertRow();tr.className='clk'+(r.q?' q':'');tr.addEventListener('click',()=>{select(r);document.getElementById('detail').scrollIntoView({behavior:'smooth'});});
+    [r.n,r.h,r.a,f1(r.b),f1(r.f),r.prem,r.postm,r.w1,r.tix].forEach((x,i)=>{const c=tr.insertCell();c.textContent=x;if(i>2)c.className='num';});});
+  const p=document.createElement('caption');
+})();
+select(sel);
+</script>
+</body>
+</html>
