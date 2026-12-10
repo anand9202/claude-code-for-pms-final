@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch routing: from callout to answer, as a flow</title>
+<style>
+  :root { color-scheme: light dark; }
+  .viz-root { --surface-1:#fff; --page:#f9f9f9; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#9a9a9a; --border:rgba(11,11,11,.10);
+    --f-avail:#257de0; --f-route:#7a5af8; --f-offer:#f47230; --f-hist:#00946f; --f-cfg:#8a8a8a; --accent:#d4351c; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root {
+    --surface-1:#191919; --page:#0b0b0b; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#6d6d6d; --border:rgba(255,255,255,.12);
+    --f-avail:#338ced; --f-route:#9b82fa; --f-offer:#e76624; --f-hist:#2cb88f; --f-cfg:#8a8a8a; --accent:#ff6b52; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.45; }
+  .wrap { max-width:1000px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; font-weight:650; } .sub { color:var(--ink2); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13px; color:var(--ink2); margin-bottom:10px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; } .legend i { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .legend i.d { background:none; border:2px dashed var(--axis); } .legend i.b { background:var(--accent); border-radius:50%; }
+  svg { width:100%; height:auto; display:block; } svg text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .nd { fill:var(--surface-1); stroke:var(--axis); stroke-width:1.5; } .nd.stub { stroke-dasharray:5 4; }
+  .tt { fill:var(--ink); font-size:13.5px; font-weight:650; } .ts { fill:var(--ink2); font-size:11.5px; } .tf { font-size:11px; font-family:ui-monospace,Menlo,monospace; font-weight:600; }
+  .ar { stroke:var(--axis); stroke-width:1.8; fill:none; } .ah { fill:var(--axis); }
+  .lb { fill:var(--ink); font-size:12px; font-weight:650; } .nt { fill:var(--ink2); font-size:11.5px; } .dl { stroke:var(--grid); stroke-width:1.2; stroke-dasharray:3 3; }
+  .dec { fill:var(--surface-1); stroke:var(--ink); stroke-width:1.8; }
+  .end { fill:var(--ink); } .endt { fill:var(--surface-1); font-size:13px; font-weight:650; }
+  table { border-collapse:collapse; width:100%; font-size:13px; } th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--ink2); font-weight:600; font-size:12px; } code { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+  details { margin-top:4px; font-size:13px; } summary { cursor:pointer; color:var(--ink2); } .note { color:var(--ink2); font-size:12px; margin:8px 0 0; }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <h1>From callout to answer: the Dispatch routing flow</h1>
+  <p class="sub">Rook Dispatch · <code>00-rook/code/dispatch-routing/</code> · follow the arrows from the top. Each step shows the file it lives in.</p>
+  <div class="card">
+    <div class="legend">
+      <span><i style="background:var(--f-avail)"></i>availability.py</span><span><i style="background:var(--f-route)"></i>routing.py</span><span><i style="background:var(--f-offer)"></i>offer.py</span><span><i style="background:var(--f-hist)"></i>history.py</span><span><i style="background:var(--f-cfg)"></i>config.py (settings)</span>
+      <span><i class="d"></i>blank in our copy of the code</span><span><i class="b"></i>changed in 4.2</span>
+    </div>
+    <svg id="fl" viewBox="0 0 980 1200" role="img" aria-label="Flow diagram of how Dispatch ranks responders and offers a callout, step by step, with the file for each step"></svg>
+    <details><summary>View the steps as a table</summary><div id="tb"></div></details>
+    <p class="note">Established from reading the five code files. Four functions are blank in our copy (who is free, travel time, push to phone, check for an answer), so those steps are described from their comments, not their code.</p>
+  </div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('fl');
+const COL={a:'var(--f-avail)',r:'var(--f-route)',o:'var(--f-offer)',h:'var(--f-hist)',c:'var(--f-cfg)'},FN={a:'availability.py',r:'routing.py',o:'offer.py',h:'history.py',c:'config.py'};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a||{})e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+function tx(x,y,s,c,ex){const t=el('text',Object.assign({x,y,class:c},ex||{}));t.textContent=s;return t;}
+const defs=el('defs');const m=el('marker',{id:'ah',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);el('path',{d:'M0,0 L10,5 L0,10 z',class:'ah'},m);
+function arrow(d,lbl,lx,ly){el('path',{d,class:'ar','marker-end':'url(#ah)'});if(lbl)tx(lx,ly,lbl,'lb');}
+const steps=[];
+function node(n,x,y,w,h,title,sub,f,opt){opt=opt||{};
+  el('rect',{x,y,width:w,height:h,rx:10,class:'nd'+(opt.stub?' stub':'')});
+  el('rect',{x,y:y+2,width:5,height:h-4,rx:2,fill:COL[f]});
+  const bx=x+18,by=y+h/2-(sub?6:-4);
+  el('circle',{cx:bx+4,cy:y+h/2,r:11,fill:'var(--ink)'});tx(bx+4,y+h/2+4,n,'endt',{'text-anchor':'middle','font-size':12});
+  tx(x+44,y+(sub?24:h/2+5),title,'tt');if(sub)tx(x+44,y+42,sub,'ts');
+  tx(x+w-8,y+h-8,FN[f],'tf',{'text-anchor':'end',fill:COL[f]});
+  if(opt.b)el('circle',{cx:x+w-6,cy:y+6,r:7,class:'b',fill:'var(--accent)'});
+  steps.push([n,title,sub||'',FN[f],!!opt.stub,!!opt.b]);}
+const X=190,W=290,H=66,cx=X+W/2,G=30;
+el('rect',{x:X+40,y:16,width:W-80,height:36,rx:18,class:'end'});tx(cx,39,'A callout comes in','endt',{'text-anchor':'middle'});
+const Y=[];let y=52+G;
+const defsN=[[1,'Who is free right now?','Ticked “I’m free” in the app','a',{stub:1}],[2,'How far away is each person?','Road time, not straight line','a',{stub:1}],[3,'Give everyone a score','Closeness + yes-streak + skills','r',{b:1}],[4,'Sort the list, best first','Nobody is dropped, only ordered','r'],[5,'Ask the next person on the list','The offer goes to their phone','o',{stub:1}],[6,'Start the timer and wait','Offer vanishes if time runs out','o',{stub:1,b:1}]];
+arrow(`M${cx},52 V${y}`);
+defsN.forEach((d,i)=>{Y[d[0]]=y;node(d[0],X,y,W,H,d[1],d[2],d[3],d[4]);arrow(`M${cx},${y+H} V${y+H+G}`);y+=H+G;});
+const dy=y+58+6;
+el('path',{d:`M${cx},${dy-58} L${cx+120},${dy} L${cx},${dy+58} L${cx-120},${dy} Z`,class:'dec'});
+tx(cx,dy-4,'What did they do?','tt',{'text-anchor':'middle'});tx(cx,dy+14,'offer.py','tf',{'text-anchor':'middle',fill:COL.o});
+steps.push([7,'What did they do? yes, no, or timer ran out','Branches below','offer.py',false,false]);
+const by=dy+100;
+arrow(`M${cx-120},${dy} H110 V${by}`,'said yes',cx-190,dy-8);
+node(8,10,by,200,H+6,'Taken!','+0.08 to their yes-streak','h');
+arrow(`M110,${by+H+6} V${by+H+46}`);
+el('rect',{x:30,y:by+H+46,width:160,height:36,rx:18,class:'end'});tx(110,by+H+69,'Callout assigned','endt',{'text-anchor':'middle'});
+arrow(`M${cx+120},${dy} H700 V${by}`,'said no, or timer ran out',cx+130,dy-8);
+node(9,560,by,280,H+6,'Take 0.12 off their yes-streak','A no and a timeout count the same','h');
+const d2=by+H+6+30+58;
+arrow(`M700,${by+H+6} V${d2-58}`);
+el('path',{d:`M700,${d2-58} L820,${d2} L700,${d2+58} L580,${d2} Z`,class:'dec'});
+tx(700,d2-4,'Anyone left on the list?','tt',{'text-anchor':'middle'});tx(700,d2+14,'offer.py','tf',{'text-anchor':'middle',fill:COL.o});
+steps.push([10,'Anyone left on the list?','yes: back to step 5. no: nobody took it.','offer.py',false,false]);
+arrow(`M820,${d2} H950 V${Y[5]+H/2} H${X+W}`,'yes: next person',828,d2-10);
+document.querySelector('text:last-of-type');
+arrow(`M700,${d2+58} V${d2+58+34}`,'no',712,d2+58+22);
+el('rect',{x:600,y:d2+58+34,width:200,height:34,rx:17,class:'end'});tx(700,d2+58+56,'Nobody took it','endt',{'text-anchor':'middle'});
+svg.setAttribute('viewBox',`0 0 980 ${d2+58+34+34+20}`);
+function note(i,lines,dy2){const ny=Y[i]+(dy2||22);lines.forEach((l,k)=>tx(560,ny+k*16,l,'nt'));el('path',{d:`M${X+W+6},${Y[i]+H/2} H552`,class:'dl'});}
+note(1,['Set by the responder or their','handler. Routing can’t change it.']);
+note(2,['Further than 45 minutes','away scores zero (config.py).']);
+['Closeness  60%  (was 45%)','Yes-streak  25%  (was 40%)','Right skills  15%  (same)'].forEach((l,k)=>tx(560,Y[3]+14+k*16,l,'nt',{'font-weight':600}));el('path',{d:`M${X+W+6},${Y[3]+H/2} H552`,class:'dl'});
+note(4,['Yes-streak starts at 5 out of 10','for everyone and never drifts','back on its own (history.py).'],14);
+note(6,['60 seconds (was 90 until 4.2),','set in config.py.']);
+// table
+const t=document.createElement('table'),h=t.createTHead().insertRow();['Step','What happens','Detail','File','Note'].forEach(x=>{const c=document.createElement('th');c.textContent=x;h.appendChild(c);});
+const b=t.createTBody();steps.sort((a,c)=>a[0]-c[0]).forEach(s=>{const r=b.insertRow();[s[0],s[1],s[2],s[3],(s[4]?'Blank in our copy. ':'')+(s[5]?'Changed in 4.2.':'')].forEach(x=>{r.insertCell().textContent=x;});});
+document.getElementById('tb').appendChild(t);
+</script>
+</body>
+</html>
