@@ -193,7 +193,8 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   to 0.25; seasonality (needs earlier Augusts from Ravi); why these
   responders and not others with similar misses.
 - **Added questions for Wen Li:** does the 0.12 apply to the raw score or
-  the final score? Was the shorter wait communicated to handlers anywhere?
+  the final score (answered by the code: raw; see below)? Was the shorter
+  wait communicated to handlers anywhere?
 - **Would prove it wrong:** the four's misses come after their ping decline;
   Wen Li says the penalty recovers or is capped; Ravi's earlier Augusts show
   the same dip and spread; response times show no pile-up between 60s and 90s.
@@ -260,10 +261,36 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   Success = missed about 4 a week, quiet four about 12 pings a week each,
   acceptance about 77%. Timing: answers by day 7, regroup days 8-10, to
   Helen by day 14.
-- **Still open:** Wen Li's answers (penalty on raw vs final score, recovery,
-  missed vs turned down, handler comms, live location vs home area for
-  proximity, whether hazmat callouts behave differently); Ravi's earlier Augusts and response
-  times; Marcus's 14 Aug question.
+- **Read in the code (established, `history.py`, `config.py`, `offer.py`):**
+  - A missed ping and a turned-down one cost the same 0.12 (`record_declined`
+    says "same either way"); an accepted ping adds 0.08.
+  - The 0.12 applies to the raw 0-1 acceptance score (everyone starts at
+    0.5), then is weighted. A miss moves the final score by 0.12 x 0.25 =
+    0.03 under 4.2, down from 0.12 x 0.40 = 0.048 under 4.1. The weight
+    change made each miss cost less, not more. The whole acceptance part
+    is worth 0.25 of the final score, and falling from 0.5 to 0 costs
+    0.125, about 9 minutes of travel time (45-minute proximity horizon).
+  - No recovery: the score changes only when a ping is answered (2019 TODO
+    about easing back is still open), so someone who is not pinged cannot
+    earn credit back.
+  - `offer.py`: at the 60s deadline the offer is withdrawn from the phone
+    and counted MISSED; every responder ahead of the one who takes it is
+    penalised, and nobody is told the wait changed. This confirms what
+    "gone before I could answer" means.
+  - `travel_time_minutes`, `push_to_device` and `poll_device` are stubs, so
+    live location vs home area stays unknown.
+- **What the code does to the hypothesis:** the trigger looks like the 60s
+  wait creating many more misses (about 4 to 21-38 a week); the no-recovery
+  rule makes them stick. The rank penalty per miss is small, so the claim
+  that it alone explains the collapse to about 1.5 pings a week is not
+  supported yet. Not tested: whether responders in a region score close
+  together; needs real ranking scores.
+- **Still open:** Wen Li's answers (was the same penalty for missed and
+  turned down intended, should the score recover, why pings fell so far if
+  a miss costs 0.03, live location vs home area for proximity, whether
+  hazmat callouts behave differently); Ravi's earlier Augusts and response
+  times; Marcus's 14 Aug question. Answered by the code, no longer open:
+  same penalty (yes), recovery (none), raw vs final (raw).
 
 ### Output preferences (how I like findings shown)
 Taken from what I asked for in Module 2; follow these unless I say otherwise.

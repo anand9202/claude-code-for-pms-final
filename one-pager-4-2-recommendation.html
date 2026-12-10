@@ -65,7 +65,7 @@
 
   <section>
     <h2><span>2</span>Recommendation</h2>
-    <p>Restore the ping wait from 60s to 90s, after telling Marcus about the <code>config.py</code> change and getting Helen’s agreement. If Wen Li confirms the ranking rules in section 3, also make a missed ping cost less than a refusal and let the recent-acceptance score recover, so the quiet four can climb back. Tell handlers what the wait is, because several tickets ask whether there is “a set time to answer”.</p>
+    <p>Restore the ping wait from 60s to 90s, after telling Marcus about the <code>config.py</code> change and getting Helen’s agreement. The code shows a missed ping costs the same as a refusal and the recent-acceptance score never recovers, so also ask Wen Li whether to make a miss cost less and let the score recover, so the quiet four can climb back. Tell handlers what the wait is, because several tickets ask whether there is “a set time to answer”.</p>
   </section>
 
   <section>
@@ -73,9 +73,9 @@
     <table>
       <thead><tr><th>Who</th><th>Question or decision</th><th>What it changes</th></tr></thead>
       <tbody>
-        <tr><td class="who" rowspan="5">Wen Li</td><td>Does a missed ping cost the same 0.12 as a turned-down one?</td><td>If yes, a slow reply is punished like a refusal, which supports softening it.</td></tr>
-        <tr><td>Does the recent-acceptance score ever recover, and was that intended?</td><td>Decides whether the quiet four can recover without a fix.</td></tr>
-        <tr><td>Is the 0.12 applied to the raw acceptance score or the final score, given the weight fell from 0.40 to 0.25?</td><td>Sets the size of the penalty and whether the 4.2 weights softened it.</td></tr>
+        <tr><td class="who" rowspan="5">Wen Li</td><td>The code treats a missed ping like a refusal. Was that intended?</td><td>If not, a slow reply should not be punished like a refusal.</td></tr>
+        <tr><td>The score never recovers without a ping (open 2019 note). Should it?</td><td>Decides whether the quiet four can recover without a fix.</td></tr>
+        <tr><td>A miss now moves the final score by only 0.03 (was 0.048). Why did the quiet four still fall from about 12 to 1.5 pings a week?</td><td>Tests whether close scores let a small penalty push them down.</td></tr>
         <tr><td>Was applying the 4.2 weights to responders who had been turning pings down deliberate (Marcus’s 14 Aug question)?</td><td>Tells us whether this was a design choice or a side effect.</td></tr>
         <tr><td>Does the proximity score use a responder’s live location or their home area, and how good is the closest-responder match?</td><td>Tests whether raised proximity weight (0.45 to 0.60) sends work to the same few responders.</td></tr>
         <tr><td class="who" rowspan="3">Ravi</td><td>Weekly acceptance, missed and turned-down counts for August in earlier years.</td><td>Shows how much of the dip is seasonal.</td></tr>
@@ -92,7 +92,7 @@
 
   <section>
     <h2><span>4</span>Caveats</h2>
-    <p>The 60s mechanism and the rank penalty are a hypothesis: the data has no response times, ranking scores or location at the moment of a ping (so proximity matching is untested), and the 4.2 changes landed together, so we cannot separate them yet. Restoring 90s should cut missed pings but may not bring the quiet four back without the recovery fix. Callouts were still about 9% below baseline at the end of August, so some of the dip may be seasonal.</p>
+    <p>The code confirms that at 60s the offer is withdrawn and counted missed, but each miss is a small rank penalty, so the lock-in is a hypothesis: the data has no response times, ranking scores or location at the moment of a ping (so proximity matching is untested), and the 4.2 changes landed together, so we cannot separate them yet. Restoring 90s should cut missed pings but may not bring the quiet four back without the recovery fix. Callouts were still about 9% below baseline at the end of August, so some of the dip may be seasonal.</p>
   </section>
 
   <section>
