@@ -113,10 +113,11 @@
         <tr><td><span class="sw" style="background:var(--gone)"></span>Gone before they could answer</td><td>12 Aug, release day</td><td>Ping wait 90s → 60s</td><td><b>Trigger:</b> slow replies are now missed pings</td></tr>
         <tr><td><span class="sw" style="background:var(--quiet)"></span>Quiet responder</td><td>17 Aug, about 5 days later</td><td>Ranking weights changed; missed pings lower rank and the score never recovers (hypothesis)</td><td><b>Lock-in:</b> lower rank, fewer pings, no way back</td></tr>
         <tr><td><span class="sw" style="background:var(--quiet)"></span>First ping after a long gap is missed</td><td>29 Aug, 5 Sep</td><td>Both of the above</td><td><b>Lock-in:</b> the rare ping that arrives is lost</td></tr>
+        <tr><td><span class="sw" style="background:var(--ink2)"></span>Gap: no location at the moment of a ping</td><td>Not in tickets or interviews</td><td>Proximity weight 0.45 → 0.60 (travel-time estimate since 4.1)</td><td><b>Not tested:</b> does proximity matching pick the closest responder, and does the higher weight send work to the same few?</td></tr>
         <tr><td><span class="sw" style="background:var(--filters)"></span>Filters</td><td>12–13 Aug</td><td>Console filters persist</td><td><b>Separate issue:</b> a 4.2 feature with a reliability problem</td></tr>
       </tbody>
     </table>
-    <p class="note">Categories were grouped by keyword in the ticket subjects, so counts are approximate. “Other” (Supply, UI requests, account issues) is not shown in the day-by-day view. The week of 7 Sep has one day of data. The mechanism is a working hypothesis, not a finding.</p>
+    <p class="note">Categories were grouped by keyword in the ticket subjects, so counts are approximate. “Other” (Supply, UI requests, account issues) is not shown in the day-by-day view. The week of 7 Sep has one day of data. The mechanism is a working hypothesis, not a finding. The data has no response times, ranking scores or location at the moment of a ping, so proximity matching is untested; the question for Wen Li is whether proximity uses live location or home area.</p>
     <details><summary>View the data as tables</summary><div id="tables"></div></details>
   </div>
 </div>

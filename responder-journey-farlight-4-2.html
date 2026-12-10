@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farlight: one responder's data journey through Release 4.2</title>
+<style>
+  :root { color-scheme: light dark; }
+  .viz-root {
+    --surface-1:#ffffff; --page:#f9f9f9; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+    --taken:#257de0; --turned:#a8a8a8; --missed:#f47230; --border:rgba(11,11,11,0.10); --band:rgba(244,114,48,0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      --surface-1:#191919; --page:#0b0b0b; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+      --taken:#338ced; --turned:#6f6f6f; --missed:#e76624; --border:rgba(255,255,255,0.10); --band:rgba(231,102,36,0.12);
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.45; }
+  .wrap { max-width:940px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; font-weight:650; }
+  .sub { color:var(--ink2); font-size:14px; margin:0 0 20px; }
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 2px; font-weight:650; }
+  .desc { color:var(--ink2); font-size:13px; margin:0 0 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+  .kpi .l { color:var(--ink2); font-size:12px; } .kpi .v { font-size:22px; font-weight:650; font-variant-numeric:tabular-nums; } .kpi .n { color:var(--ink2); font-size:12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 8px; font-size:13px; color:var(--ink2); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .legend i { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  svg { width:100%; height:auto; display:block; overflow:visible; }
+  svg text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .t2 { fill:var(--ink2); } .t1 { fill:var(--ink); }
+  .gridline { stroke:var(--grid); } .axisline { stroke:var(--axis); }
+  .hit { fill:transparent; outline:none; } .hit:hover,.hit:focus { fill:var(--ink); fill-opacity:.08; }
+  #tip { position:fixed; z-index:10; pointer-events:none; display:none; max-width:260px; background:var(--surface-1); color:var(--ink);
+         border:1px solid var(--border); box-shadow:0 4px 18px rgba(0,0,0,.18); border-radius:8px; padding:8px 10px; font-size:12px; }
+  #tip .h { font-weight:650; margin-bottom:2px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; }
+  .sc { border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:2px; }
+  .sc.hot { border-left:4px solid var(--missed); }
+  .sc .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+  .sc .b { width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--surface-1); font-weight:650; font-size:12px; display:flex; align-items:center; justify-content:center; }
+  .sc .h { font-weight:650; font-size:15px; } .sc .when { color:var(--ink2); font-size:12px; }
+  .sc .big { font-size:26px; font-weight:650; margin:6px 0 4px; font-variant-numeric:tabular-nums; } .sc .big small { font-size:12px; font-weight:400; color:var(--ink2); margin-left:6px; }
+  .sc .x { font-size:13px; color:var(--ink2); }
+  ol.steps { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  ol.steps li { display:grid; grid-template-columns:28px 1fr; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--grid); font-size:13px; }
+  ol.steps li:last-child { border-bottom:0; padding-bottom:0; }
+  ol.steps .b { width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--surface-1); font-weight:650; font-size:12px; display:flex; align-items:center; justify-content:center; }
+  ol.steps .h { font-weight:650; } ol.steps .x { color:var(--ink2); }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--ink2); font-weight:600; font-size:12px; }
+  td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .tag { font-size:11px; font-weight:650; border:1px solid var(--axis); border-radius:4px; padding:0 5px; white-space:nowrap; }
+  .note { color:var(--ink2); font-size:12px; margin-top:10px; }
+  details { margin-top:12px; font-size:13px; } summary { cursor:pointer; color:var(--ink2); }
+  @media (max-width:720px){ .kpis{grid-template-columns:1fr 1fr;} }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <h1>Farlight: one responder’s data journey</h1>
+  <p class="sub">Rook Dispatch · handler Linda Pruitt · Uptown · cold-weather, hazmat-tolerant, de-escalation · pings 30 Jun – 6 Sep 2026 · Release 4.2 shipped 12 Aug</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">Pings a week</div><div class="v">11.9 → 3.0</div><div class="n">before vs after 12 Aug (1.5 once release week is left out)</div></div>
+    <div class="kpi"><div class="l">Missed pings</div><div class="v">3 → 7</div><div class="n">in 6.3 weeks vs 3.7 weeks</div></div>
+    <div class="kpi"><div class="l">Taken after 14 Aug</div><div class="v">0</div><div class="n">of 4 pings since</div></div>
+    <div class="kpi"><div class="l">Tickets about her</div><div class="v">0 → 11</div><div class="n">none before 17 Aug</div></div>
+  </div>
+
+  <div class="card">
+    <h2>1 · Every ping and ticket, in order</h2>
+    <p class="desc">Each dot is one ping, placed on its outcome row. Diamonds are tickets Linda filed about Farlight being quiet. Hover for detail.</p>
+    <div class="legend"><span><i style="background:var(--taken)"></i>taken</span><span><i style="background:var(--turned)"></i>turned down</span><span><i style="background:var(--missed)"></i>missed</span><span><b style="color:var(--ink)">◆</b> ticket</span></div>
+    <svg id="c1" role="img" aria-label="Timeline of all Farlight pings by outcome and her handler's tickets, with the 12 August release marked"></svg>
+  </div>
+
+  <div class="card">
+    <h2>2 · Pings a week, by outcome</h2>
+    <p class="desc">She was in the middle of the pack before 4.2, then fell to one or two pings a week.</p>
+    <svg id="c2" role="img" aria-label="Weekly Farlight pings stacked by outcome"></svg>
+  </div>
+
+  <div class="card">
+    <h2>3 · The journey, step by step, and how it links to 4.2</h2>
+    <div class="cards">
+      <div class="sc"><div class="top"><span class="b">1</span><span class="tag">Baseline</span></div><div class="h">Normal</div><div class="when">30 Jun – 11 Aug</div><div class="big">12<small> pings a week</small></div><div class="x">55 taken, 17 turned down, 3 missed. Her turn-down rate (23%) is close to the 21% overall, so she was not an unusual refuser.</div></div>
+      <div class="sc hot"><div class="top"><span class="b">2</span><span class="tag">Trigger (hypothesis)</span></div><div class="h">Release week</div><div class="when">12 – 14 Aug</div><div class="big">4 of 7<small> pings missed</small></div><div class="x">Three misses in the six weeks before. 4.2 cut the wait from 90s to 60s and moved weight from recent acceptance to proximity.</div></div>
+      <div class="sc hot"><div class="top"><span class="b">3</span><span class="tag">Lock-in (hypothesis)</span></div><div class="h">Pings dry up</div><div class="when">15 Aug onward</div><div class="big">4<small> pings in 3 weeks, none taken</small></div><div class="x">19 Aug missed, 22 Aug turned down, 23 and 28 Aug missed. Per the routing code, a missed ping lowers rank and it does not recover.</div></div>
+      <div class="sc"><div class="top"><span class="b">4</span><span class="tag">Signal</span></div><div class="h">Handler notices</div><div class="when">17 Aug onward</div><div class="big">11<small> tickets, all open</small></div><div class="x">From “phone has not gone off in 3 days” to “is Farlight still on the list?”. The first came 5 days after release.</div></div>
+      <div class="sc hot"><div class="top"><span class="b">5</span><span class="tag">Lock-in (hypothesis)</span></div><div class="h">Rare ping is lost</div><div class="when">28 Aug</div><div class="big">5 days<small> then missed</small></div><div class="x">The first ping in 5 days was missed. Linda reports it in #3118 the next day, as the lock-in idea predicts.</div></div>
+    </div>
+    <p class="note">Established from the database: the counts, dates and ticket text. Hypothesis: that the 60s wait is why her replies were missed and that the missed pings are why her pings stopped. Not tested: how long she took to answer (no response times in the data), her actual ranking score, and whether she was unavailable some days (the data doesn’t show availability).</p>
+    <details><summary>View the data as a table</summary><div id="tables"></div></details>
+  </div>
+</div>
+<div id="tip" role="status"></div>
+<script>
+const D = {"p": ["06-30T07t", "06-30T23d", "07-01T08t", "07-01T11d", "07-01T11d", "07-01T20t", "07-01T21t", "07-01T21t", "07-02T08t", "07-02T09t", "07-03T16t", "07-04T00t", "07-06T04t", "07-07T09t", "07-08T00d", "07-08T13t", "07-09T08t", "07-09T18t", "07-09T19d", "07-09T20d", "07-09T21t", "07-11T08t", "07-11T14t", "07-12T15t", "07-13T15t", "07-13T23m", "07-15T05t", "07-15T23t", "07-16T14t", "07-16T19t", "07-17T08d", "07-18T18d", "07-18T19t", "07-18T21t", "07-18T23t", "07-20T10t", "07-20T11t", "07-21T07t", "07-21T10t", "07-22T17m", "07-22T18t", "07-23T21t", "07-23T23d", "07-24T04t", "07-24T13d", "07-24T19t", "07-25T00t", "07-27T12t", "07-27T13t", "07-28T22d", "07-29T17t", "07-30T21t", "07-31T08t", "08-01T01t", "08-01T15t", "08-01T23d", "08-02T09t", "08-02T11d", "08-02T18t", "08-02T20t", "08-03T15d", "08-04T20t", "08-05T05t", "08-05T09t", "08-05T16t", "08-05T19t", "08-06T12t", "08-07T12d", "08-07T18t", "08-08T00m", "08-08T10t", "08-08T20d", "08-10T15t", "08-10T17t", "08-10T21d", "08-12T16t", "08-12T19m", "08-12T20d", "08-13T09m", "08-13T14m", "08-14T16m", "08-14T21t", "08-19T13m", "08-22T11d", "08-23T13m", "08-28T19m"], "t": [["08-17", "3068", "Phone has not gone off in 3 days"], ["08-20", "3079", "Hardly anything this week"], ["08-22", "3089", "Much quieter than usual"], ["08-24", "3097", "Still very quiet"], ["08-26", "3107", "Nothing coming through"], ["08-28", "3111", "Is Farlight still on the list?"], ["08-29", "3118", "First one in 5 days and she missed it"], ["08-30", "3122", "Hardly anything this week"], ["09-01", "3128", "Farlight asked me to pass this on"], ["09-03", "3138", "Phone has not gone off in 6 days"], ["09-05", "3147", "Nothing coming through"]]};
+const NS='http://www.w3.org/2000/svg';
+const OUT={t:'taken',d:'turned down',m:'missed'}, COL={t:'var(--taken)',d:'var(--turned)',m:'var(--missed)'};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+const pings=D.p.map(s=>({dt:new Date(2026,+s.slice(0,2)-1,+s.slice(3,5),+s.slice(6,8)),o:s.slice(-1)}));
+const tix=D.t.map(x=>({dt:new Date(2026,+x[0].slice(0,2)-1,+x[0].slice(3,5),12),n:x[1],s:x[2]}));
+const fmt=d=>d.getDate()+' '+MON[d.getMonth()];
+const REL=new Date(2026,7,12), START=new Date(2026,5,29), END=new Date(2026,8,7), DAY=864e5;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a||{})e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function tx(p,x,y,s,cls,ex){const t=el('text',Object.assign({x,y,class:cls,'font-size':11},ex||{}),p);t.textContent=s;return t;}
+const tip=document.getElementById('tip');
+function showTip(e,h,b){tip.replaceChildren();const a=document.createElement('div');a.className='h';a.textContent=h;const c=document.createElement('div');c.textContent=b;tip.append(a,c);tip.style.display='block';
+  const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';tip.style.top=(e.clientY+14)+'px';}
+function hide(){tip.style.display='none';}
+function hov(n,h,b){n.addEventListener('mousemove',e=>showTip(e,h,b));n.addEventListener('mouseleave',hide);n.addEventListener('focus',()=>{const r=n.getBoundingClientRect();showTip({clientX:r.left,clientY:r.top},h,b)});n.addEventListener('blur',hide);}
+
+// chart 1
+(function(){
+  const s=document.getElementById('c1'),W=900,H=300,L=92,R=14,T=40;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const X=d=>L+(d-START)/(END-START)*(W-L-R);
+  const lanes=[['t','taken',84],['d','turned down',136],['m','missed',188]];
+  el('rect',{x:X(REL),y:T,width:X(END)-X(REL),height:190,fill:'var(--band)'},s);
+  lanes.forEach(([k,n,y])=>{el('line',{x1:L,x2:W-R,y1:y,y2:y,class:'gridline'},s);tx(s,L-10,y+4,n,'t2',{'text-anchor':'end'});});
+  el('line',{x1:L,x2:W-R,y1:252,y2:252,class:'gridline'},s);tx(s,L-10,256,'tickets','t2',{'text-anchor':'end'});
+  el('line',{x1:X(REL),x2:X(REL),y1:T-6,y2:226,stroke:'var(--ink)','stroke-width':1.5},s);tx(s,X(REL)-6,T-9,'Release 4.2 · 12 Aug','t1',{'text-anchor':'end','font-weight':650});
+  for(let d=new Date(2026,5,29);d<=END;d=new Date(+d+7*DAY)){const x=X(d);el('line',{x1:x,x2:x,y1:226,y2:232,class:'axisline'},s);tx(s,x,196-0+0,'','t2');}
+  for(let d=new Date(2026,5,29);d<=END;d=new Date(+d+14*DAY)){tx(s,X(d),284,fmt(d),'t2',{'text-anchor':'middle'},0);}
+  const jit={t:0,d:0,m:0};
+  pings.forEach((p,i)=>{const y=lanes.find(l=>l[0]===p.o)[2]+((i%3)-1)*5;const c=el('circle',{cx:X(p.dt),cy:y,r:5,fill:COL[p.o],opacity:.9,tabindex:0},s);hov(c,fmt(p.dt)+', '+String(p.dt.getHours()).padStart(2,'0')+':00',`Ping ${OUT[p.o]}`);});
+  tix.forEach(t=>{const x=X(t.dt),y=252;const g=el('path',{d:`M${x},${y-6} L${x+6},${y} L${x},${y+6} L${x-6},${y} Z`,fill:'var(--ink)',tabindex:0},s);hov(g,`#${t.n} · ${fmt(t.dt)}`,t.s);});
+  // gap annotation
+  const a=X(new Date(2026,7,14,21)),b=X(new Date(2026,7,19,13));
+  el('path',{d:`M${a},218 v6 H${b} v-6`,fill:'none',stroke:'var(--ink2)'},s);tx(s,(a+b)/2,214,'5 days quiet','t2',{'text-anchor':'middle'});
+  tx(s,X(new Date(2026,6,3)),T+2,'Before 4.2: 75 pings, 3 missed','t2');
+  const mark=(d,y,n)=>{const x=X(d);el('circle',{cx:x,cy:y,r:9,fill:'var(--ink)'},s);tx(s,x,y+4,n,'ts',{'text-anchor':'middle','font-weight':650,style:'fill:var(--surface-1)'});};
+  mark(new Date(2026,7,12,18),T-22,'2');mark(new Date(2026,7,19,13),T+2,'3');mark(new Date(2026,7,17,12),270,'4');mark(new Date(2026,7,28,19),T+2,'5');
+  const ln=el('line',{x1:X(new Date(2026,7,28,19)),x2:X(new Date(2026,7,28,19)),y1:T+11,y2:182,stroke:'var(--ink2)','stroke-dasharray':'2 3'},s);
+  tx(s,X(new Date(2026,6,3)),T+18,'1 = baseline period','t2');
+})();
+
+// chart 2
+(function(){
+  const s=document.getElementById('c2'),W=900,H=230,L=40,R=14,T=14,B=34;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const weeks=[];for(let d=new Date(2026,5,29);d<END;d=new Date(+d+7*DAY))weeks.push({d,t:0,d_:0,m:0});
+  pings.forEach(p=>{const w=weeks[Math.floor((p.dt-START)/(7*DAY))];if(p.o==='t')w.t++;else if(p.o==='d')w.d_++;else w.m++;});
+  window.WK=weeks;
+  const mx=20,Y=v=>H-B-(v/mx)*(H-B-T),bw=(W-L-R)/weeks.length;
+  [0,5,10,15,20].forEach(v=>{el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:v?'gridline':'axisline'},s);tx(s,L-8,Y(v)+4,v,'t2',{'text-anchor':'end'});});
+  weeks.forEach((w,i)=>{const x=L+i*bw+bw*.2,ww=bw*.6;let y=Y(0);
+    [['t','taken',w.t],['d','turned down',w.d_],['m','missed',w.m]].forEach(([k,n,v])=>{if(!v)return;const h=Y(0)-Y(v);y-=h;el('rect',{x,y,width:ww,height:h,fill:COL[k]},s);});
+    const tot=w.t+w.d_+w.m;tx(s,x+ww/2,Y(tot)-5,tot,'t1',{'text-anchor':'middle'});
+    tx(s,x+ww/2,H-14,fmt(w.d),'t2',{'text-anchor':'middle'});
+    const h=el('rect',{x:L+i*bw,y:T,width:bw,height:H-B-T,class:'hit',tabindex:0},s);
+    hov(h,'Week of '+fmt(w.d),`${tot} pings: ${w.t} taken, ${w.d_} turned down, ${w.m} missed`);});
+  const rx=L+((REL-START)/(7*DAY))*bw;el('line',{x1:rx,x2:rx,y1:T,y2:H-B,stroke:'var(--ink)','stroke-width':1.5,'stroke-dasharray':'4 3'},s);
+  tx(s,rx-5,T+10,'4.2','t1',{'text-anchor':'end','font-weight':650});
+})();
+
+// table
+(function(){
+  const t=document.createElement('table');const h=t.createTHead().insertRow();['Week of','Taken','Turned down','Missed','Total'].forEach((x,i)=>{const c=document.createElement('th');c.textContent=x;if(i)c.className='num';h.appendChild(c);});
+  const b=t.createTBody();WK.forEach(w=>{const r=b.insertRow();[fmt(w.d),w.t,w.d_,w.m,w.t+w.d_+w.m].forEach((x,i)=>{const c=r.insertCell();c.textContent=x;if(i)c.className='num';});});
+  document.getElementById('tables').appendChild(t);
+})();
+</script>
+</body>
+</html>
