@@ -45,6 +45,54 @@
   </div>
 
   <div class="card">
+    <h2 style="margin:0 0 8px;font-size:18px">Recommendation</h2>
+    <p style="margin:0 0 10px"><b>Restore the ping wait from 60s to 90s, on its own, with the success measure written down first.</b> Tell Marcus before any <code>config.py</code> change, and get Wen Li’s answer to Marcus’s 14 Aug question first. Then, if Wen Li confirms, make a missed ping cost less than a refusal and let scores recover. Tell handlers what the wait is, now.</p>
+    <div class="cols"><div class="col"><h3>Why</h3><ul>
+      <li><span class="lab e">Established</span> Missed pings rose from about 4 to 21–38 a week; turned-down pings stayed flat. <span class="src">pings data</span></li>
+      <li><span class="lab e">Established</span> The code scores a miss like a refusal, and the score changes only when a ping is answered. <span class="src">history.py</span></li>
+      <li><span class="lab h">Hypothesis</span> The 60s wait causes the misses, and lock-in makes them stick for the quiet four.</li>
+      <li><span class="lab n">Not tested</span> Response times, seasonality, location, whether scores are saved.</li>
+    </ul></div><div class="col"><h3>Caveats</h3><ul>
+      <li><b>Several changes landed at once</b>, so a 90s restore may recover only part of the drop.</li>
+      <li><b>Restoring 90s stops new misses, not old penalties.</b> If lock-in is real, the quiet four only recover when pinged, so watch them and be ready to ask Wen Li for a recovery rule. <span class="lab h">Hypothesis</span></li>
+      <li><b>Seasonality could explain part of it.</b> Ravi’s earlier Augusts are the first test.</li>
+    </ul></div></div>
+    <p style="margin:12px 0 4px"><b>Success</b> (set before the change): missed pings back to about 4 a week, the quiet four back to about 12 pings a week each, acceptance back to about 77%. <b>Stop and rethink</b> if misses fall but the quiet four stay quiet, or if earlier Augusts show the same dip.</p>
+    <table style="margin-top:10px">
+      <thead><tr><th>Who</th><th>Ask</th><th>By</th></tr></thead>
+      <tbody>
+        <tr><td>Marcus</td><td>Be told first; tell us where Availability Confidence stands and whether scores survive a restart</td><td>Before any config change; day 7</td></tr>
+        <tr><td>Wen Li</td><td>Answer the 14 Aug question; was the same penalty for a miss intended; should scores recover; live or home location; hazmat callouts</td><td>Day 7</td></tr>
+        <tr><td>Ravi</td><td>Earlier Augusts; response times if they exist</td><td>Day 7</td></tr>
+        <tr><td>Nadia</td><td>Tell handlers the wait value now; bring the ticket breakdown to the regroup</td><td>Now; days 8–10</td></tr>
+        <tr><td>Helen</td><td>Agree the 90s restore and the success measure; settle the Q3 commitments</td><td>Day 14</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 6px;font-size:18px">Further recommendations</h2>
+    <p style="margin:0 0 10px">Everything that follows the 90s restore, grouped by when it can start. None of it needs a change to who gets pinged until Wen Li has answered. Rows F to H are the only ones that touch the scoring, and they wait for her.</p>
+    <table>
+      <thead><tr><th></th><th>When</th><th>Recommendation</th><th>Addresses</th><th>Owner</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="rk">A</td><td style="white-space:nowrap">Now</td><td>Tell handlers the ping wait in plain words (console and phone app), and reply to the open “gone before I could answer” and “quiet responder” tickets with what we know.</td><td>Process gap 2</td><td>Nadia, Sofia</td><td><span class="lab h">Hypothesis</span></td></tr>
+        <tr><td class="rk">B</td><td style="white-space:nowrap">Now</td><td>Fix the silent filter resets and show active filters on the console. Treat it as a defect, not cosmetic.</td><td>Side issue 1</td><td>Marcus, Sofia</td><td><span class="lab e">Established</span></td></tr>
+        <tr><td class="rk">C</td><td style="white-space:nowrap">Now</td><td>Add the weekly early-warning numbers next to acceptance: missed pings, pings per responder, and any responder with 4 or more misses in a week.</td><td>Causes 1, 2</td><td>Ravi</td><td><span class="lab h">Hypothesis</span></td></tr>
+        <tr><td class="rk">D</td><td style="white-space:nowrap">Now</td><td>Ask Wen Li one set of questions: same penalty for a miss intended, should scores recover, live or home location, hazmat callouts, scores saved or reset. Add a required-capabilities column to the callouts data so the hazmat lead can be tested.</td><td>Causes 2, 4; Side 2, 3, 4</td><td>Wen Li, Ravi</td><td><span class="lab n">Not tested</span></td></tr>
+        <tr><td class="rk">E</td><td style="white-space:nowrap">With the 90s restore</td><td>Change one thing at a time. Restore 90s first and leave the weights at 0.60 / 0.25 until the result is in.</td><td>Causes 1, 4</td><td>Marcus</td><td><span class="lab h">Hypothesis</span></td></tr>
+        <tr><td class="rk">F</td><td style="white-space:nowrap">After Wen Li confirms</td><td>Score a missed ping as less costly than a refusal, so a slow reply is not treated as a “no”.</td><td>Cause 2</td><td>Wen Li, Marcus</td><td><span class="lab h">Hypothesis</span></td></tr>
+        <tr><td class="rk">G</td><td style="white-space:nowrap">After Wen Li confirms</td><td>Let scores ease back toward neutral over time (the open 2019 note), so a responder who is rarely pinged can rebuild.</td><td>Cause 2</td><td>Wen Li, Marcus</td><td><span class="lab h">Hypothesis</span></td></tr>
+        <tr><td class="rk">H</td><td style="white-space:nowrap">If the quiet four stay quiet after 90s</td><td>Lift their scores back toward neutral as a one-off, then watch their pings. Needs Marcus and Wen Li to agree; never touch identity data.</td><td>Cause 2</td><td>Marcus, Wen Li</td><td><span class="lab h">Hypothesis</span></td></tr>
+        <tr><td class="rk">I</td><td style="white-space:nowrap">Before the next routing change</td><td>Require a short brief for every routing change: expected effect on acceptance, how it interacts with other changes, and how success is measured.</td><td>Process gap 1</td><td>Helen, Marcus</td><td><span class="lab e">Established</span></td></tr>
+        <tr><td class="rk">J</td><td style="white-space:nowrap">Day 14</td><td>Find out where Availability Confidence stands, refresh the Q3 roadmap (last reviewed 30 Jun), and agree which items cut from 4.2 are still Q3 commitments.</td><td>Process gap 3</td><td>Helen, Marcus</td><td><span class="lab n">Not tested</span></td></tr>
+        <tr><td class="rk">K</td><td style="white-space:nowrap">After the 90s result</td><td>Revisit the proximity weight only if the quiet four recover and work is still concentrated, once Wen Li has answered the location question.</td><td>Cause 4; Side 3</td><td>Wen Li, Helen</td><td><span class="lab n">Not tested</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin:10px 0 0">Status is how well the evidence supports the need for the action, not whether it will work. Rows A to D and I need no routing change. Several of these are product ideas of mine, not findings. Any change to a committed roadmap item goes through Product. Nothing here changes what Rook stores about a responder, and nothing changes the shape of the Responder Availability Record, which Supply reads.</p>
+  </div>
+
+  <div class="card">
     <table>
       <thead><tr><th></th><th>Group</th><th>Hypothesis</th><th>Status</th><th>Score</th></tr></thead>
       <tbody>
@@ -193,11 +241,6 @@
       <li><b>It may live in the console</b>, outside the routing code we have.</li>
       <li><b>No evidence it caused, or would have prevented, the dip.</b></li>
     </ul></div></div></div>
-
-  <div class="card">
-    <p style="margin:0 0 6px"><b>Suggested sequence.</b> 1. Tell Marcus. 2. Wen Li answers Marcus’s 14 Aug question. 3. Restore the wait to 90s on its own, with success defined in advance (missed pings back to about 4 a week, acceptance about 77%). Alongside: tell handlers the wait value, and ask Ravi for earlier Augusts and Helen or Marcus where Availability Confidence stands.</p>
-    <p class="note" style="margin:0">Process gaps are ordered by evidence (established first). Handler communication is a close second and the easiest to act on.</p>
-  </div>
 
   <p class="note">Sources: rook-database (pings 29 Jun – 6 Sep, support_tickets to 7 Sep, responders), four handler interviews, the Rook wiki (4.2 page, Q3 roadmap), and the dispatch-routing code (config.py, history.py, offer.py, routing.py, availability.py). Ticket categories are keyword-grouped and approximate. Before = 29 Jun – 11 Aug, after = 12 Aug – 6 Sep.</p>
 </div>
