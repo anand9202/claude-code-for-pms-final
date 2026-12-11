@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release 4.2: restoring the 90s wait, as a bridge and a grid</title>
+<meta name="claude:search" content="A bridge chart and a heat grid showing how far restoring a 90 second offer wait could close the drop in acceptance rate after a software release, built on weekly pings. A slider sets how many extra missed pings come back. Light and dark styles. Also known as a waterfall chart, sensitivity grid or what-if model.">
+<style>
+  :root { color-scheme: light dark; }
+  .viz-root { --surface-1:#fff; --page:#f9f9f9; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#9a9a9a; --border:rgba(11,11,11,.10);
+    --actual:#257de0; --model:#00835f; --ref:#8a8a8a; --quiet:#d4561c; --other:#9aa7b8; --est:#00835f; --hyp:#b45f06; --nt:#666; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root {
+    --surface-1:#191919; --page:#0b0b0b; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#6d6d6d; --border:rgba(255,255,255,.12);
+    --actual:#338ced; --model:#2cb88f; --ref:#8d8d8d; --quiet:#e76624; --other:#5c6877; --est:#2cb88f; --hyp:#e5a04a; --nt:#9c9c9c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.45; }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; font-weight:650; } .sub { color:var(--ink2); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 2px; font-weight:650; } .desc { color:var(--ink2); font-size:13px; margin:0 0 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+  .kpi .l { color:var(--ink2); font-size:12px; } .kpi .v { font-size:30px; font-weight:650; letter-spacing:-.5px; font-variant-numeric:tabular-nums; } .kpi .n { color:var(--ink2); font-size:12px; }
+  .lab { display:inline-block; font-size:11px; font-weight:650; border:1px solid currentColor; border-radius:4px; padding:0 6px; white-space:nowrap; }
+  .lab.e { color:var(--est); } .lab.h { color:var(--hyp); } .lab.n { color:var(--nt); }
+  .ctl { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 10px; font-size:13px; }
+  .ctl input[type=range] { flex:1; min-width:200px; accent-color:var(--model); } .ctl b { font-variant-numeric:tabular-nums; min-width:44px; display:inline-block; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 6px; font-size:13px; color:var(--ink2); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; } .legend u { text-decoration:none; display:inline-block; width:16px; border-top:3px solid; } .legend u.d { border-top-style:dashed; }
+  svg { width:100%; height:auto; display:block; overflow:visible; } svg text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .t2 { fill:var(--ink2); } .t1 { fill:var(--ink); }
+  .gridline { stroke:var(--grid); } .axisline { stroke:var(--axis); }
+  .hit { fill:transparent; } .hit:hover { fill:var(--ink); fill-opacity:.05; }
+  #tip { position:fixed; z-index:10; pointer-events:none; display:none; background:var(--surface-1); color:var(--ink); border:1px solid var(--border); box-shadow:0 4px 18px rgba(0,0,0,.18); border-radius:8px; padding:8px 10px; font-size:12px; min-width:170px; }
+  #tip .h { font-weight:650; margin-bottom:3px; } #tip .r { display:flex; justify-content:space-between; gap:12px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; } th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--ink2); font-weight:600; font-size:12px; } td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bars .row { display:grid; grid-template-columns:150px 1fr 56px; align-items:center; gap:10px; margin:5px 0; font-size:13px; }
+  .bars .track { height:14px; background:var(--grid); border-radius:4px; overflow:hidden; } .bars .fill { height:100%; border-radius:0 4px 4px 0; }
+  .bars h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink2); margin:12px 0 2px; }
+  .bars .v { font-weight:650; font-variant-numeric:tabular-nums; text-align:right; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .cols h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin:0 0 4px; color:var(--ink2); }
+  .cols ul { margin:0; padding-left:18px; font-size:13px; } .cols li { margin-bottom:4px; }
+  .note { color:var(--ink2); font-size:12px; margin-top:8px; } details { margin-top:10px; } summary { cursor:pointer; color:var(--ink2); font-size:13px; }
+  @media (max-width:760px){ .kpis{grid-template-columns:1fr 1fr;} .cols{grid-template-columns:1fr;} .bars .row{grid-template-columns:110px 1fr 50px;} }
+  .grid { display:grid; grid-template-columns:70px repeat(5,1fr); gap:2px; font-size:13px; font-variant-numeric:tabular-nums; }
+  .grid .c { padding:10px 4px; text-align:center; border-radius:3px; cursor:default; } .grid .h { color:var(--ink2); font-size:12px; padding:6px 4px; text-align:center; } .grid .rl { color:var(--ink2); font-size:12px; padding:10px 6px 10px 0; text-align:right; }
+  .grid .c.ok { outline:2px solid var(--ink); outline-offset:-2px; font-weight:650; }
+  .ramp { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink2); margin-top:10px; } .ramp i { display:inline-block; width:160px; height:10px; border-radius:3px; background:linear-gradient(90deg,var(--c0),var(--c1)); }
+  .viz-root { --c0:#dbe8f9; --c1:#1f5fae; --pos:#00835f; --neg:#b9bec6; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { --c0:#1c2a3f; --c1:#5aa3f0; --pos:#2cb88f; --neg:#4d5560; } }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <h1>Restoring the 90s wait: a bridge and a grid</h1>
+  <p class="sub">The same model as before, drawn two other ways. Weekly pings, 29 Jun – 6 Sep 2026, the four weeks since 12 Aug taken together. <span class="lab h">Hypothesis</span> every modelled number: the extra misses are slow replies.</p>
+
+  <div class="card">
+    <h2>Bridge: from today’s acceptance back to before 4.2</h2>
+    <p class="desc">Start at the observed rate. The green step is what the 90s wait wins back at your setting; the grey step is what is still missing.</p>
+    <div class="ctl"><label for="r">Share of extra missed pings that come back</label><input id="r" type="range" min="0" max="100" value="75" step="5"><b id="rv">75%</b></div>
+    <div class="ctl"><label for="w">Of those, share answered “taken”</label><input id="w" type="range" min="50" max="100" value="78" step="1"><b id="wv">78%</b></div>
+    <svg id="br" viewBox="0 0 900 300" role="img" aria-label="Bridge from observed to before-4.2 acceptance"></svg>
+    <details><summary>View as table</summary><table id="tb"></table></details>
+    <p class="note">Turned-down answers don’t change the acceptance rate, so only the “taken” share moves it. The vertical axis starts at 50%, so bar heights show differences, not totals. <span class="lab e">Established</span> the two end bars, from the pings table.</p>
+  </div>
+
+  <div class="card">
+    <h2>Grid: what if the guess is wrong in either direction</h2>
+    <p class="desc">Modelled acceptance for every pair of settings. A bold outline marks cells that reach the before-4.2 rate (76.8%) or better.</p>
+    <div class="grid" id="gr" role="table" aria-label="Modelled acceptance by recovery share and taken share"></div>
+    <div class="ramp"><span id="lo">64%</span><i></i><span id="hi">77%</span><span>&nbsp;modelled acceptance</span></div>
+    <p class="note">Read across a row to see how much the “taken” guess matters, and down a column to see how much the “comes back” guess matters. Reaching the before-4.2 rate needs nearly all of the extra misses to come back and nearly all of them to be taken.</p>
+  </div>
+</div>
+<div id="tip"></div>
+<script>
+const POST=[[177,96,43,38],[158,104,26,28],[162,108,30,24],[165,120,24,21]], PRE_T=794, PRE_P=1034, BASE=4;
+const P=POST.reduce((s,x)=>s+x[0],0), T=POST.reduce((s,x)=>s+x[1],0), EX=POST.reduce((s,x)=>s+Math.max(0,x[3]-BASE),0);
+const pre=PRE_T/PRE_P, obs=T/P, $=id=>document.getElementById(id), pct=x=>(x*100).toFixed(1)+'%', tip=$('tip');
+const mod=(r,w)=>(T+EX*r*w)/P, NS='http://www.w3.org/2000/svg';
+function el(t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;}
+function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(innerWidth-240,ev.clientX+14)+'px';tip.style.top=(ev.clientY+14)+'px';}
+function bridge(){
+  const r=+$('r').value/100,w=+$('w').value/100;$('rv').textContent=Math.round(r*100)+'%';$('wv').textContent=Math.round(w*100)+'%';
+  const m=mod(r,w), win=m-obs, left=pre-m, svg=$('br'); svg.innerHTML='';
+  const YMIN=.5,YMAX=.8,Y0=250,Y1=20,ys=v=>Y0-(Y0-Y1)*(v-YMIN)/(YMAX-YMIN);
+  for(let v=.5;v<=.801;v+=.05){svg.append(el('line',{x1:50,x2:880,y1:ys(v),y2:ys(v),class:'gridline'}));svg.append(el('text',{x:42,y:ys(v)+4,'text-anchor':'end','font-size':12,class:'t2'},Math.round(v*100)+'%'));}
+  const bars=[['Observed',obs,0,'var(--actual)','Observed since 12 Aug'],['Won back by 90s',win,obs,'var(--pos)','Taken answers from recovered misses'],['Still missing',Math.max(0,left),m,'var(--neg)','Gap to before 4.2'],['Before 4.2',pre,0,'var(--ref)','Before 4.2 average']];
+  const bw=130,gap=60,x0=80;
+  bars.forEach((b,i)=>{const x=x0+i*(bw+gap);let top,bot;
+    if(i==0||i==3){top=ys(b[1]);bot=ys(YMIN);}else{top=ys(b[2]+b[1]);bot=ys(b[2]);}
+    const rect=el('rect',{x,y:top,width:bw,height:Math.max(2,bot-top),rx:4,fill:b[3]});
+    rect.addEventListener('mousemove',e=>showTip(e,'<div class="h">'+b[4]+'</div><div class="r"><span>'+(i==1||i==2?'Change':'Rate')+'</span><b>'+(i==1||i==2?'+'+(b[1]*100).toFixed(1)+' pts':pct(b[1]))+'</b></div>'));
+    rect.addEventListener('mouseleave',()=>tip.style.display='none');svg.append(rect);
+    svg.append(el('text',{x:x+bw/2,y:top-8,'text-anchor':'middle','font-size':14,'font-weight':650,class:'t1'},(i==1||i==2?'+':'')+(i==1||i==2?(b[1]*100).toFixed(1)+' pts':pct(b[1]))));
+    svg.append(el('text',{x:x+bw/2,y:Y0+22,'text-anchor':'middle','font-size':13,class:'t2'},b[0]));
+    if(i<3){const nx=x0+(i+1)*(bw+gap),lv=(i==0?obs:i==1?m:pre);svg.append(el('line',{x1:x+bw,x2:nx,y1:ys(i==0?obs:m),y2:ys(i==0?obs:m),stroke:'var(--axis)','stroke-dasharray':'3 3'}));}
+  });
+  svg.append(el('line',{x1:50,x2:880,y1:ys(YMIN),y2:ys(YMIN),class:'axisline'}));
+  $('tb').innerHTML='<tr><th>Step</th><th class="num">Acceptance / change</th></tr><tr><td>Observed since 12 Aug</td><td class="num">'+pct(obs)+'</td></tr><tr><td>Won back by 90s at your setting</td><td class="num">+'+(win*100).toFixed(1)+' pts</td></tr><tr><td>Still missing</td><td class="num">+'+(left*100).toFixed(1)+' pts</td></tr><tr><td>Before 4.2</td><td class="num">'+pct(pre)+'</td></tr>';
+}
+const RS=[0,10,20,30,40,50,60,70,80,90,100], WS=[60,70,80,90,100];
+function grid(){const g=$('gr'),vals=[];RS.forEach(r=>WS.forEach(w=>vals.push(mod(r/100,w/100))));const lo=Math.min(...vals),hi=Math.max(...vals);
+  $('lo').textContent=pct(lo);$('hi').textContent=pct(hi);
+  let h='<div></div>'+WS.map(w=>'<div class="h">'+w+'% taken</div>').join('');
+  RS.forEach(r=>{h+='<div class="rl">'+r+'% back</div>';WS.forEach(w=>{const v=mod(r/100,w/100),t=(v-lo)/(hi-lo);
+    h+='<div class="c'+(v>=pre?' ok':'')+'" data-r="'+r+'" data-w="'+w+'" style="background:color-mix(in srgb,var(--c1) '+Math.round(t*100)+'%,var(--c0));color:'+(t>.5?'#fff':'var(--ink)')+'">'+(v*100).toFixed(1)+'</div>';});});
+  g.innerHTML=h;g.querySelectorAll('.c').forEach(c=>{c.addEventListener('mousemove',e=>{const r=+c.dataset.r,w=+c.dataset.w;showTip(e,'<div class="h">'+r+'% of extra misses back, '+w+'% taken</div><div class="r"><span>Modelled</span><b>'+pct(mod(r/100,w/100))+'</b></div><div class="r"><span>Gap to before</span><b>'+((mod(r/100,w/100)-pre)*100).toFixed(1)+' pts</b></div>');});c.addEventListener('mouseleave',()=>tip.style.display='none');});}
+['r','w'].forEach(i=>$(i).addEventListener('input',bridge));bridge();grid();
+</script>
+</body>
+</html>
