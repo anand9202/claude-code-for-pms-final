@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release 4.2: every responder against their own normal range</title>
+<meta name="claude:search" content="Sixteen small charts, one per responder, comparing each one's weekly pings and missed pings after a software release against their own before-release normal range. Cards are sorted from furthest below normal to furthest above, with a switch between pings and missed pings and a table view. Light and dark styles. Also known as small multiples, control charts or a per-responder baseline.">
+<style>
+  :root { color-scheme: light dark; }
+  .viz-root { --surface-1:#fff; --page:#f9f9f9; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#9a9a9a; --border:rgba(11,11,11,.10);
+    --actual:#257de0; --model:#00835f; --ref:#8a8a8a; --quiet:#d4561c; --other:#9aa7b8; --est:#00835f; --hyp:#b45f06; --nt:#666; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root {
+    --surface-1:#191919; --page:#0b0b0b; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#6d6d6d; --border:rgba(255,255,255,.12);
+    --actual:#338ced; --model:#2cb88f; --ref:#8d8d8d; --quiet:#e76624; --other:#5c6877; --est:#2cb88f; --hyp:#e5a04a; --nt:#9c9c9c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.45; }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; font-weight:650; } .sub { color:var(--ink2); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 2px; font-weight:650; } .desc { color:var(--ink2); font-size:13px; margin:0 0 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+  .kpi .l { color:var(--ink2); font-size:12px; } .kpi .v { font-size:30px; font-weight:650; letter-spacing:-.5px; font-variant-numeric:tabular-nums; } .kpi .n { color:var(--ink2); font-size:12px; }
+  .lab { display:inline-block; font-size:11px; font-weight:650; border:1px solid currentColor; border-radius:4px; padding:0 6px; white-space:nowrap; }
+  .lab.e { color:var(--est); } .lab.h { color:var(--hyp); } .lab.n { color:var(--nt); }
+  .ctl { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 10px; font-size:13px; }
+  .ctl input[type=range] { flex:1; min-width:200px; accent-color:var(--model); } .ctl b { font-variant-numeric:tabular-nums; min-width:44px; display:inline-block; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 6px; font-size:13px; color:var(--ink2); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; } .legend u { text-decoration:none; display:inline-block; width:16px; border-top:3px solid; } .legend u.d { border-top-style:dashed; }
+  svg { width:100%; height:auto; display:block; overflow:visible; } svg text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .t2 { fill:var(--ink2); } .t1 { fill:var(--ink); }
+  .gridline { stroke:var(--grid); } .axisline { stroke:var(--axis); }
+  .hit { fill:transparent; } .hit:hover { fill:var(--ink); fill-opacity:.05; }
+  #tip { position:fixed; z-index:10; pointer-events:none; display:none; background:var(--surface-1); color:var(--ink); border:1px solid var(--border); box-shadow:0 4px 18px rgba(0,0,0,.18); border-radius:8px; padding:8px 10px; font-size:12px; min-width:170px; }
+  #tip .h { font-weight:650; margin-bottom:3px; } #tip .r { display:flex; justify-content:space-between; gap:12px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; } th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--ink2); font-weight:600; font-size:12px; } td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bars .row { display:grid; grid-template-columns:150px 1fr 56px; align-items:center; gap:10px; margin:5px 0; font-size:13px; }
+  .bars .track { height:14px; background:var(--grid); border-radius:4px; overflow:hidden; } .bars .fill { height:100%; border-radius:0 4px 4px 0; }
+  .bars h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink2); margin:12px 0 2px; }
+  .bars .v { font-weight:650; font-variant-numeric:tabular-nums; text-align:right; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .cols h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin:0 0 4px; color:var(--ink2); }
+  .cols ul { margin:0; padding-left:18px; font-size:13px; } .cols li { margin-bottom:4px; }
+  .note { color:var(--ink2); font-size:12px; margin-top:8px; } details { margin-top:10px; } summary { cursor:pointer; color:var(--ink2); font-size:13px; }
+  @media (max-width:760px){ .kpis{grid-template-columns:1fr 1fr;} .cols{grid-template-columns:1fr;} .bars .row{grid-template-columns:110px 1fr 50px;} }
+  .grid { display:grid; grid-template-columns:70px repeat(5,1fr); gap:2px; font-size:13px; font-variant-numeric:tabular-nums; }
+  .grid .c { padding:10px 4px; text-align:center; border-radius:3px; cursor:default; } .grid .h { color:var(--ink2); font-size:12px; padding:6px 4px; text-align:center; } .grid .rl { color:var(--ink2); font-size:12px; padding:10px 6px 10px 0; text-align:right; }
+  .grid .c.ok { outline:2px solid var(--ink); outline-offset:-2px; font-weight:650; }
+  .ramp { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink2); margin-top:10px; } .ramp i { display:inline-block; width:160px; height:10px; border-radius:3px; background:linear-gradient(90deg,var(--c0),var(--c1)); }
+  .viz-root { --c0:#dbe8f9; --c1:#1f5fae; --pos:#00835f; --neg:#b9bec6; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { --c0:#1c2a3f; --c1:#5aa3f0; --pos:#2cb88f; --neg:#4d5560; } }
+  .stick { position:sticky; top:0; z-index:5; } .nav { font-size:13px; color:var(--ink2); margin:0 0 14px; } .nav a { color:var(--actual); margin-right:12px; }
+  .trip { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } .trip h3 { font-size:13px; margin:0 0 2px; font-weight:650; } .trip svg text { font-size:11px; }
+  @media (max-width:760px){ .trip{grid-template-columns:1fr;} }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; } @media (max-width:900px){ .cards{grid-template-columns:repeat(2,1fr);} }
+  .rc { background:var(--surface-1); border:1px solid var(--border); border-left-width:4px; border-radius:10px; padding:8px 10px 6px; } .rc.low { border-left-color:var(--quiet); } .rc.high { border-left-color:var(--other); } .rc.mid { border-left-color:var(--grid); }
+  .rc h3 { font-size:13px; margin:0; font-weight:650; display:flex; justify-content:space-between; gap:6px; } .rc .big { display:block; font-size:22px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.5px; } .rc .sm { color:var(--ink2); font-size:11px; }
+  .rc svg text { font-size:10px; } .seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; } .seg button { font:inherit; font-size:13px; padding:5px 12px; border:0; background:transparent; color:var(--ink2); cursor:pointer; } .seg button[aria-pressed=true] { background:var(--ink); color:var(--surface-1); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <h1>Every responder against their own normal range</h1>
+  <p class="sub">The before-4.2 baseline model, applied to each of the 16 responders. Weekly counts, 29 Jun – 6 Sep 2026. <span class="lab e">Established</span> from the pings table; the band is a rough one, from six weeks.</p>
+
+  <div class="kpis" id="kp"></div>
+
+  <div class="card">
+    <div class="ctl" style="margin-bottom:6px"><span>Show</span><span class="seg"><button id="bp" aria-pressed="true">Pings a week</button><button id="bm" aria-pressed="false">Missed pings a week</button></span></div>
+    <p class="desc">Each card shows one responder’s six weeks before the release (blue), then the weeks from 10 Aug (orange), against their own average plus or minus two standard deviations (shaded). The big number is how far the last three weeks sit from normal, in standard deviations. Sorted from furthest below to furthest above.</p>
+    <div class="legend"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--actual)"></i>Before 4.2</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--quiet)"></i>From 10 Aug</span><span><u class="d" style="border-color:var(--ref)"></u>Own average</span></div>
+    <div class="cards" id="cards"></div>
+    <details><summary>View as table</summary><table id="tb"></table></details>
+    <p class="note">The week of 10 Aug includes 10–11 Aug, before the release, so “last three weeks” means 17 Aug onward. With six weeks and counts this small, a band is a rough guide, and the sd floor is 0.5 for steady responders. <span class="lab n">Not tested</span> why these four and not others with similar early misses; the data has no scores or locations.</p>
+  </div>
+
+  <div class="card">
+    <h2>What this says about the responders</h2>
+    <div class="cols"><div>
+      <h3>Read from the model</h3><ul id="read"></ul>
+    </div><div>
+      <h3>Not from the model</h3><ul>
+        <li><b>Why these four.</b> All four had 4 or more misses in 12–18 Aug and none of the others did, but the cutoff was chosen after seeing the data. <span class="lab h">Hypothesis</span> that early misses lock in.</li>
+        <li><b>Whether the others are coping.</b> Ten of 16 are pinged above their normal range now, with about 2 misses a week each. That is a load question the data can’t settle.</li>
+        <li><b>Seasonality.</b> No earlier Augusts, so a normal range from June and July can’t speak for August.</li>
+      </ul></div></div>
+  </div>
+</div>
+<div id="tip"></div>
+<script>
+const WK=['29 Jun','6 Jul','13 Jul','20 Jul','27 Jul','3 Aug','10 Aug','17 Aug','24 Aug','31 Aug'];
+const D={
+'Captain Vantage':[[12,13,12,11,12,12,13,15,17,18],[10,10,8,7,9,9,8,11,13,13],[0,1,0,1,0,0,1,2,1,2]],
+'Cindermark':[[9,9,8,10,9,9,10,11,12,12],[7,8,6,7,7,8,6,8,8,9],[0,0,1,0,0,0,1,1,2,1]],
+'Corporal Ashgrove':[[10,11,10,9,10,10,10,8,7,7],[8,9,7,7,8,8,6,5,5,5],[0,0,1,0,0,0,1,1,1,1]],
+'Farlight':[[12,12,11,12,13,12,10,3,1,0],[9,9,8,9,10,8,4,0,0,0],[0,0,1,1,0,1,4,2,1,0]],
+'Halfmoon':[[11,10,11,12,11,11,11,9,8,8],[8,7,8,8,9,8,6,5,5,7],[0,0,0,0,0,0,2,2,1,0]],
+'Ironvale':[[8,8,9,8,7,8,9,10,11,12],[6,5,8,6,5,7,5,6,8,9],[0,0,0,0,1,0,1,2,2,2]],
+'Meteor Mite':[[11,12,10,11,12,11,10,4,2,1],[7,9,6,7,9,8,4,1,0,0],[0,0,0,1,1,0,4,2,1,1]],
+'Nightwell':[[15,14,15,16,15,15,16,18,20,21],[11,10,12,12,11,12,9,14,13,15],[1,0,1,1,0,0,2,2,2,2]],
+'Sgt. Bulwark':[[9,9,10,9,8,9,10,10,11,11],[7,7,8,7,5,7,5,8,7,8],[0,0,0,0,0,0,2,1,2,2]],
+'Sgt. Falkirk':[[10,10,11,10,9,10,11,13,15,16],[9,8,8,8,7,8,7,9,11,11],[1,1,0,0,0,0,2,2,2,2]],
+'Stormwrack':[[13,13,12,14,13,13,14,16,18,19],[10,11,9,12,10,10,8,12,13,15],[0,0,0,0,0,0,3,2,2,2]],
+'The Drift':[[6,6,7,6,6,6,7,7,8,8],[5,5,6,5,5,5,4,5,6,5],[0,0,0,0,0,1,2,1,1,1]],
+'The Gale':[[13,12,13,14,13,13,15,17,20,21],[10,9,10,11,11,10,9,12,14,16],[1,0,0,1,1,0,3,2,2,2]],
+'The Longcast':[[7,7,8,7,7,7,8,8,9,9],[5,5,7,5,5,5,5,6,5,7],[0,1,0,0,0,0,1,1,2,1]],
+'The Undertow':[[12,11,12,13,12,12,11,4,1,1],[9,9,9,10,10,9,4,1,0,0],[0,0,1,0,0,0,5,2,1,1]],
+'Vesper':[[14,13,15,14,13,14,12,5,2,1],[11,10,13,11,11,12,6,1,0,0],[0,1,1,0,1,0,4,3,1,1]]};
+const QUIET=['Vesper','Farlight','The Undertow','Meteor Mite'], $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg', tip=$('tip');
+let metric=0;
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1));};
+function stats(name){const v=D[name][metric],pre=v.slice(0,6),m=mean(pre),s=Math.max(sd(pre),.5),z=i=>(v[i]-m)/s,zl=mean([7,8,9].map(z));
+  return {name,v,m,s,lo:m-2*s,hi:m+2*s,zl,out:[7,8,9].filter(i=>Math.abs(z(i))>2).length,last3:mean(v.slice(7)),};}
+function render(){
+  const all=Object.keys(D).map(stats).sort((a,b)=>a.zl-b.zl);
+  const far=all.filter(r=>r.zl<-8),low=all.filter(r=>r.zl>=-8&&r.zl<-2),mid=all.filter(r=>Math.abs(r.zl)<=2),high=all.filter(r=>r.zl>2);
+  const kp=(l,a,n)=>'<div class="kpi"><div class="l">'+l+'</div><div class="v">'+a.length+'</div><div class="n">'+(n||a.map(r=>r.name).join(', ')||'none')+'</div></div>';
+  $('kp').innerHTML=kp('Far below own normal',far)+kp('Somewhat below',low)+kp('Within normal',mid)+kp('Above own normal',high,'the other responders, '+(metric?'missing more than usual':'pinged more than usual'));
+  $('cards').innerHTML='';
+  all.forEach(r=>{const cls=r.zl<-2?'low':r.zl>2?'high':'mid';
+    const w=160,h=70,mn=Math.min(...r.v,r.lo),mx=Math.max(...r.v,r.hi),pad=(mx-mn)*.1||1,ys=x=>h-4-(h-10)*(x-(mn-pad))/((mx+pad)-(mn-pad)),xs=i=>6+(w-12)*i/9;
+    let g='<svg viewBox="0 0 '+w+' '+(h+10)+'" role="img" aria-label="'+r.name+'"><rect x="6" y="'+ys(r.hi)+'" width="'+(w-12)+'" height="'+Math.max(1,ys(r.lo)-ys(r.hi))+'" fill="var(--grid)"/><line x1="6" x2="'+(w-6)+'" y1="'+ys(r.m)+'" y2="'+ys(r.m)+'" stroke="var(--ref)" stroke-dasharray="3 2"/><polyline fill="none" stroke="var(--axis)" points="'+r.v.map((x,i)=>xs(i)+','+ys(x)).join(' ')+'"/>';
+    r.v.forEach((x,i)=>g+='<circle cx="'+xs(i)+'" cy="'+ys(x)+'" r="2.8" fill="'+(i<6?'var(--actual)':'var(--quiet)')+'"><title>'+r.name+', '+WK[i]+': '+x+'</title></circle>');
+    g+='</svg>';
+    const d=document.createElement('div');d.className='rc '+cls;
+    d.innerHTML='<h3><span>'+r.name+(QUIET.includes(r.name)?' <span class="lab h" style="font-size:10px">quiet four</span>':'')+'</span></h3><div><span class="big">'+(r.zl>0?'+':'')+r.zl.toFixed(0)+' sd</span> <span class="sm">normal '+r.m.toFixed(0)+' ('+r.lo.toFixed(0)+'–'+r.hi.toFixed(0)+'), now '+r.last3.toFixed(1)+'</span></div>'+g;
+    $('cards').append(d);});
+  $('tb').innerHTML='<tr><th>Responder</th><th class="num">Normal</th><th class="num">Range</th><th class="num">Last 3 weeks avg</th><th class="num">Distance</th><th class="num">Weeks outside (of 3)</th></tr>'+all.map(r=>'<tr><td>'+r.name+'</td><td class="num">'+r.m.toFixed(1)+'</td><td class="num">'+r.lo.toFixed(1)+' – '+r.hi.toFixed(1)+'</td><td class="num">'+r.last3.toFixed(1)+'</td><td class="num">'+(r.zl>0?'+':'')+r.zl.toFixed(1)+' sd</td><td class="num">'+r.out+'</td></tr>').join('');
+  const nm=a=>a.map(r=>r.name+' ('+r.zl.toFixed(0)+' sd)').join(', ');
+  $('read').innerHTML=metric==0?'<li><b>The quiet four are far below their own normal:</b> '+nm(far)+'.</li><li><b>Two more sit somewhat below:</b> '+nm(low)+'. These are the mild decliners Nadia’s tickets describe, so it looks like a spectrum, not a split.</li><li><b>'+high.length+' of 16 are pinged above their own normal.</b> The work moved to them.</li>':'<li><b>Missed pings are above normal for '+high.length+' of 16 responders</b>, so the extra misses are not only the quiet four’s.</li><li><b>The quiet four’s misses are falling</b> only because they are pinged less (1–2 pings a week now), so a falling count here is not recovery.</li><li><b>Most of the other twelve now miss about 2 pings a week</b>, up from 0 or 1.</li>';
+}
+$('bp').onclick=()=>{metric=0;$('bp').setAttribute('aria-pressed','true');$('bm').setAttribute('aria-pressed','false');render();};
+$('bm').onclick=()=>{metric=2;$('bm').setAttribute('aria-pressed','true');$('bp').setAttribute('aria-pressed','false');render();};
+render();
+</script>
+</body>
+</html>

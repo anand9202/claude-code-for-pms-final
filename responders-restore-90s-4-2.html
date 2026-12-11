@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release 4.2: restoring the 90s wait, responder by responder</title>
+<meta name="claude:search" content="A what-if model for each of sixteen responders showing acceptance before the release, observed after it, and modelled if the 90 second offer wait were restored, with extra answered pings per responder. Sliders set how many extra missed pings come back and how many are answered taken. Light and dark styles. Also known as a dumbbell chart, per-responder scenario model or sensitivity table.">
+<style>
+  :root { color-scheme: light dark; }
+  .viz-root { --surface-1:#fff; --page:#f9f9f9; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#9a9a9a; --border:rgba(11,11,11,.10);
+    --actual:#257de0; --model:#00835f; --ref:#8a8a8a; --quiet:#d4561c; --other:#9aa7b8; --est:#00835f; --hyp:#b45f06; --nt:#666; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root {
+    --surface-1:#191919; --page:#0b0b0b; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#6d6d6d; --border:rgba(255,255,255,.12);
+    --actual:#338ced; --model:#2cb88f; --ref:#8d8d8d; --quiet:#e76624; --other:#5c6877; --est:#2cb88f; --hyp:#e5a04a; --nt:#9c9c9c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.45; }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; font-weight:650; } .sub { color:var(--ink2); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 2px; font-weight:650; } .desc { color:var(--ink2); font-size:13px; margin:0 0 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+  .kpi .l { color:var(--ink2); font-size:12px; } .kpi .v { font-size:30px; font-weight:650; letter-spacing:-.5px; font-variant-numeric:tabular-nums; } .kpi .n { color:var(--ink2); font-size:12px; }
+  .lab { display:inline-block; font-size:11px; font-weight:650; border:1px solid currentColor; border-radius:4px; padding:0 6px; white-space:nowrap; }
+  .lab.e { color:var(--est); } .lab.h { color:var(--hyp); } .lab.n { color:var(--nt); }
+  .ctl { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 10px; font-size:13px; }
+  .ctl input[type=range] { flex:1; min-width:200px; accent-color:var(--model); } .ctl b { font-variant-numeric:tabular-nums; min-width:44px; display:inline-block; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 6px; font-size:13px; color:var(--ink2); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; } .legend u { text-decoration:none; display:inline-block; width:16px; border-top:3px solid; } .legend u.d { border-top-style:dashed; }
+  svg { width:100%; height:auto; display:block; overflow:visible; } svg text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .t2 { fill:var(--ink2); } .t1 { fill:var(--ink); }
+  .gridline { stroke:var(--grid); } .axisline { stroke:var(--axis); }
+  .hit { fill:transparent; } .hit:hover { fill:var(--ink); fill-opacity:.05; }
+  #tip { position:fixed; z-index:10; pointer-events:none; display:none; background:var(--surface-1); color:var(--ink); border:1px solid var(--border); box-shadow:0 4px 18px rgba(0,0,0,.18); border-radius:8px; padding:8px 10px; font-size:12px; min-width:170px; }
+  #tip .h { font-weight:650; margin-bottom:3px; } #tip .r { display:flex; justify-content:space-between; gap:12px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; } th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--ink2); font-weight:600; font-size:12px; } td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bars .row { display:grid; grid-template-columns:150px 1fr 56px; align-items:center; gap:10px; margin:5px 0; font-size:13px; }
+  .bars .track { height:14px; background:var(--grid); border-radius:4px; overflow:hidden; } .bars .fill { height:100%; border-radius:0 4px 4px 0; }
+  .bars h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink2); margin:12px 0 2px; }
+  .bars .v { font-weight:650; font-variant-numeric:tabular-nums; text-align:right; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .cols h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin:0 0 4px; color:var(--ink2); }
+  .cols ul { margin:0; padding-left:18px; font-size:13px; } .cols li { margin-bottom:4px; }
+  .note { color:var(--ink2); font-size:12px; margin-top:8px; } details { margin-top:10px; } summary { cursor:pointer; color:var(--ink2); font-size:13px; }
+  @media (max-width:760px){ .kpis{grid-template-columns:1fr 1fr;} .cols{grid-template-columns:1fr;} .bars .row{grid-template-columns:110px 1fr 50px;} }
+  .grid { display:grid; grid-template-columns:70px repeat(5,1fr); gap:2px; font-size:13px; font-variant-numeric:tabular-nums; }
+  .grid .c { padding:10px 4px; text-align:center; border-radius:3px; cursor:default; } .grid .h { color:var(--ink2); font-size:12px; padding:6px 4px; text-align:center; } .grid .rl { color:var(--ink2); font-size:12px; padding:10px 6px 10px 0; text-align:right; }
+  .grid .c.ok { outline:2px solid var(--ink); outline-offset:-2px; font-weight:650; }
+  .ramp { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink2); margin-top:10px; } .ramp i { display:inline-block; width:160px; height:10px; border-radius:3px; background:linear-gradient(90deg,var(--c0),var(--c1)); }
+  .viz-root { --c0:#dbe8f9; --c1:#1f5fae; --pos:#00835f; --neg:#b9bec6; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { --c0:#1c2a3f; --c1:#5aa3f0; --pos:#2cb88f; --neg:#4d5560; } }
+  .stick { position:sticky; top:0; z-index:5; } .nav { font-size:13px; color:var(--ink2); margin:0 0 14px; } .nav a { color:var(--actual); margin-right:12px; }
+  .trip { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } .trip h3 { font-size:13px; margin:0 0 2px; font-weight:650; } .trip svg text { font-size:11px; }
+  @media (max-width:760px){ .trip{grid-template-columns:1fr;} }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; } @media (max-width:900px){ .cards{grid-template-columns:repeat(2,1fr);} }
+  .rc { background:var(--surface-1); border:1px solid var(--border); border-left-width:4px; border-radius:10px; padding:8px 10px 6px; } .rc.low { border-left-color:var(--quiet); } .rc.high { border-left-color:var(--other); } .rc.mid { border-left-color:var(--grid); }
+  .rc h3 { font-size:13px; margin:0; font-weight:650; display:flex; justify-content:space-between; gap:6px; } .rc .big { display:block; font-size:22px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.5px; } .rc .sm { color:var(--ink2); font-size:11px; }
+  .rc svg text { font-size:10px; } .seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; } .seg button { font:inherit; font-size:13px; padding:5px 12px; border:0; background:transparent; color:var(--ink2); cursor:pointer; } .seg button[aria-pressed=true] { background:var(--ink); color:var(--surface-1); }
+  .dbl { width:100%; } .dbl .row { display:grid; grid-template-columns:150px 1fr 58px 62px; align-items:center; gap:10px; padding:5px 0; border-bottom:1px solid var(--grid); font-size:13px; } .dbl .hd { color:var(--ink2); font-size:12px; border-bottom:1px solid var(--grid); }
+  .dbl .nm { font-weight:600; } .dbl .num { text-align:right; font-variant-numeric:tabular-nums; } .dbl svg { height:26px; } .dbl .row:hover { background:color-mix(in srgb,var(--ink) 5%,transparent); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <h1>Restoring the 90s wait, responder by responder</h1>
+  <p class="sub">The what-if model applied to each of the 16 responders: their acceptance before 4.2, observed since, and modelled with the 90s wait back. Weekly counts, 29 Jun – 6 Sep 2026. <span class="lab h">Hypothesis</span> every modelled number: the extra misses are slow replies.</p>
+
+  <div class="card stick" style="position:sticky;top:0;z-index:5">
+    <div class="ctl" style="margin:0 0 6px"><label for="r" style="min-width:290px">Share of extra missed pings that come back</label><input id="r" type="range" min="0" max="100" value="75" step="5"><b id="rv">75%</b></div>
+    <div class="ctl" style="margin:0"><label for="w" style="min-width:290px">Of those, share answered “taken” (rest turned down)</label><input id="w" type="range" min="50" max="100" value="78" step="1"><b id="wv">78%</b></div>
+  </div>
+
+  <div class="kpis" id="kp"></div>
+
+  <div class="card">
+    <h2>Before, observed, and modelled for each responder</h2>
+    <p class="desc">Grey dot: acceptance before 4.2. Blue dot: observed since 10 Aug. Green dot: modelled with the 90s wait. Sorted by how far each responder fell. Extra misses are each responder’s missed pings since 10 Aug above their own usual rate.</p>
+    <div class="legend"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ref)"></i>Before 4.2</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--actual)"></i>Observed since</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--model)"></i>Modelled at 90s</span></div>
+    <div class="dbl" id="db"></div>
+    <details><summary>View as table</summary><table id="tb"></table></details>
+    <p class="note">Small counts: the quiet four have only 14 to 19 pings each since 10 Aug (and 3 or fewer a week lately), so their rates swing a lot. The week of 10 Aug includes 10–11 Aug, before the release. Extra misses per responder = missed pings since 10 Aug minus four times their own usual weekly misses; the total is the same 95 used on the whole-team page, so the headline numbers match.</p>
+  </div>
+
+  <div class="card">
+    <h2>What this says</h2>
+    <div class="cols"><div>
+      <h3>Read from the model</h3><ul id="read"></ul>
+    </div><div>
+      <h3>Not from the model</h3><ul>
+        <li><b>Whether their volume comes back.</b> The model holds pings fixed. For the quiet four the bigger loss is volume, from about 49 pings a week to 3, and restoring 90s does not by itself return it. <span class="lab h">Hypothesis</span></li>
+        <li><b>Whether the extra misses are slow replies.</b> No response times, so every green dot is a scenario. <span class="lab n">Not tested</span></li>
+        <li><b>Seasonality.</b> No earlier Augusts.</li>
+      </ul></div></div>
+  </div>
+</div>
+<div id="tip"></div>
+<script>
+const D={
+'Captain Vantage':[[12,13,12,11,12,12,13,15,17,18],[10,10,8,7,9,9,8,11,13,13],[0,1,0,1,0,0,1,2,1,2]],
+'Cindermark':[[9,9,8,10,9,9,10,11,12,12],[7,8,6,7,7,8,6,8,8,9],[0,0,1,0,0,0,1,1,2,1]],
+'Corporal Ashgrove':[[10,11,10,9,10,10,10,8,7,7],[8,9,7,7,8,8,6,5,5,5],[0,0,1,0,0,0,1,1,1,1]],
+'Farlight':[[12,12,11,12,13,12,10,3,1,0],[9,9,8,9,10,8,4,0,0,0],[0,0,1,1,0,1,4,2,1,0]],
+'Halfmoon':[[11,10,11,12,11,11,11,9,8,8],[8,7,8,8,9,8,6,5,5,7],[0,0,0,0,0,0,2,2,1,0]],
+'Ironvale':[[8,8,9,8,7,8,9,10,11,12],[6,5,8,6,5,7,5,6,8,9],[0,0,0,0,1,0,1,2,2,2]],
+'Meteor Mite':[[11,12,10,11,12,11,10,4,2,1],[7,9,6,7,9,8,4,1,0,0],[0,0,0,1,1,0,4,2,1,1]],
+'Nightwell':[[15,14,15,16,15,15,16,18,20,21],[11,10,12,12,11,12,9,14,13,15],[1,0,1,1,0,0,2,2,2,2]],
+'Sgt. Bulwark':[[9,9,10,9,8,9,10,10,11,11],[7,7,8,7,5,7,5,8,7,8],[0,0,0,0,0,0,2,1,2,2]],
+'Sgt. Falkirk':[[10,10,11,10,9,10,11,13,15,16],[9,8,8,8,7,8,7,9,11,11],[1,1,0,0,0,0,2,2,2,2]],
+'Stormwrack':[[13,13,12,14,13,13,14,16,18,19],[10,11,9,12,10,10,8,12,13,15],[0,0,0,0,0,0,3,2,2,2]],
+'The Drift':[[6,6,7,6,6,6,7,7,8,8],[5,5,6,5,5,5,4,5,6,5],[0,0,0,0,0,1,2,1,1,1]],
+'The Gale':[[13,12,13,14,13,13,15,17,20,21],[10,9,10,11,11,10,9,12,14,16],[1,0,0,1,1,0,3,2,2,2]],
+'The Longcast':[[7,7,8,7,7,7,8,8,9,9],[5,5,7,5,5,5,5,6,5,7],[0,1,0,0,0,0,1,1,2,1]],
+'The Undertow':[[12,11,12,13,12,12,11,4,1,1],[9,9,9,10,10,9,4,1,0,0],[0,0,1,0,0,0,5,2,1,1]],
+'Vesper':[[14,13,15,14,13,14,12,5,2,1],[11,10,13,11,11,12,6,1,0,0],[0,1,1,0,1,0,4,3,1,1]]};
+const QUIET=['Vesper','Farlight','The Undertow','Meteor Mite'],$=id=>document.getElementById(id),pct=x=>(x*100).toFixed(1)+'%',tip=$('tip'),sum=a=>a.reduce((x,y)=>x+y,0);
+const NS='http://www.w3.org/2000/svg';
+function rows(){return Object.keys(D).map(n=>{const [P,T,M]=D[n],pp=sum(P.slice(0,6)),pt=sum(T.slice(0,6)),qp=sum(P.slice(6)),qt=sum(T.slice(6)),qm=sum(M.slice(6)),usual=sum(M.slice(0,6))/6*4,ex=Math.max(0,qm-usual);
+  return {n,pre:pt/pp,obs:qt/qp,qp,qt,qm,ex,usual};}).sort((a,b)=>(a.obs-a.pre)-(b.obs-b.pre));}
+function render(){const r=+$('r').value/100,w=+$('w').value/100;$('rv').textContent=Math.round(r*100)+'%';$('wv').textContent=Math.round(w*100)+'%';
+  const R=rows();R.forEach(x=>{x.gain=x.ex*r*w;x.mod=(x.qt+x.gain)/x.qp;});
+  const tp=sum(R.map(x=>x.qp)),tt=sum(R.map(x=>x.qt)),tg=sum(R.map(x=>x.gain)),pre=sum(Object.values(D).map(v=>sum(v[1].slice(0,6))))/sum(Object.values(D).map(v=>sum(v[0].slice(0,6))));
+  const kp=(l,v,n,c)=>'<div class="kpi"><div class="l">'+l+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div><div class="n">'+n+'</div></div>';
+  $('kp').innerHTML=kp('Before 4.2',pct(pre),'team acceptance')+kp('Observed since 10 Aug',pct(tt/tp),'team acceptance')+kp('Modelled at 90s',pct((tt+tg)/tp),'at your settings','var(--model)')+kp('Extra answered pings',Math.round(tg),'taken, over the four weeks, '+R.filter(x=>x.gain>=1).length+' of 16 responders gain 1 or more');
+  const X=(v)=>10+(v-.2)/(.95-.2)*540; let h='<div class="row hd"><span>Responder</span><span>Acceptance, 20% to 95%</span><span class="num">Extra misses</span><span class="num">Taken gained</span></div>';
+  R.forEach(x=>{const dot=(v,c,t)=>'<circle cx="'+X(v)+'" cy="13" r="5" fill="'+c+'" stroke="var(--surface-1)" stroke-width="2"><title>'+t+': '+pct(v)+'</title></circle>';
+    h+='<div class="row"><span class="nm">'+x.n+(QUIET.includes(x.n)?' <span class="lab h" style="font-size:10px">quiet four</span>':'')+'</span><svg viewBox="0 0 560 26"><line x1="'+X(.2)+'" x2="'+X(.95)+'" y1="13" y2="13" stroke="var(--grid)"/><line x1="'+X(Math.min(x.obs,x.pre,x.mod))+'" x2="'+X(Math.max(x.obs,x.pre,x.mod))+'" y1="13" y2="13" stroke="var(--axis)" stroke-width="2"/>'+dot(x.pre,'var(--ref)','Before 4.2')+dot(x.obs,'var(--actual)','Observed since 10 Aug')+dot(x.mod,'var(--model)','Modelled at 90s')+'</svg><span class="num">'+x.ex.toFixed(1)+'</span><span class="num"><b>+'+x.gain.toFixed(1)+'</b></span></div>';});
+  $('db').innerHTML=h;
+  $('tb').innerHTML='<tr><th>Responder</th><th class="num">Before 4.2</th><th class="num">Observed</th><th class="num">Modelled</th><th class="num">Pings since 10 Aug</th><th class="num">Missed since</th><th class="num">Extra misses</th><th class="num">Taken gained</th></tr>'+R.map(x=>'<tr><td>'+x.n+'</td><td class="num">'+pct(x.pre)+'</td><td class="num">'+pct(x.obs)+'</td><td class="num">'+pct(x.mod)+'</td><td class="num">'+x.qp+'</td><td class="num">'+x.qm+'</td><td class="num">'+x.ex.toFixed(1)+'</td><td class="num">+'+x.gain.toFixed(1)+'</td></tr>').join('');
+  const q=R.filter(x=>QUIET.includes(x.n)),o=R.filter(x=>!QUIET.includes(x.n)),qg=sum(q.map(x=>x.gain)),og=sum(o.map(x=>x.gain)),qex=sum(q.map(x=>x.ex)),oex=sum(o.map(x=>x.ex));
+  const top=[...R].sort((a,b)=>b.gain-a.gain)[0];
+  $('read').innerHTML='<li><b>Most of the extra misses sit with the other twelve:</b> about '+oex.toFixed(0)+' of '+(qex+oex).toFixed(0)+'. At your settings they gain about '+og.toFixed(0)+' taken pings, the quiet four about '+qg.toFixed(0)+'.</li><li><b>The biggest single gain is '+top.n+'</b>, +'+top.gain.toFixed(1)+' taken pings over four weeks.</li><li><b>The quiet four fall furthest, but have the fewest pings left to recover.</b> Their rates are the least reliable on the page, and the model can’t return the volume they lost.</li><li><b>Most of the other twelve fall only a few points</b> and come back close to, or past, their own before-4.2 rate at the default settings.</li>';}
+['r','w'].forEach(i=>$(i).addEventListener('input',render));render();
+</script>
+</body>
+</html>
