@@ -176,8 +176,12 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   after. Farlight's first ping after 5 days, and The Undertow's after 9
   days, were both missed. Vesper and Meteor Mite show the drop in the data
   but have no tickets, so tickets undercount.
-- **Handlers weren't told the wait changed:** several tickets ask "is there
-  a set time to answer?" and whether the responder's account is still active.
+- **The wait change may not have reached handlers in a usable way:** several
+  tickets ask "is there a set time to answer?" and whether the responder's
+  account is still active. Correction: the 4.2 release page says the notes
+  were published to handlers on release morning and name the cut from 90 to
+  60 seconds, so it was mentioned. The gap may be reach and plain wording,
+  and the responders on the phone app (hypothesis).
 - **The four quiet responders weren't unusual refusers before 4.2:**
   turn-down rates 15-29% against about 21% overall. This bears on Marcus's
   14 Aug question.
@@ -238,6 +242,15 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   scatter, dumbbell and table for all 16, click for detail) and
   `responder-lenses-4-2.html` (six lenses: volume, misses, refusals,
   tickets, capability tags, handler and area).
+- **Hypothesis stack:** `hypothesis-stack-4-2.html` ranks 11 hypotheses in
+  three groups, by likelihood given the evidence, each with 2-3 bullets for
+  and against and one label (established / hypothesis / not tested).
+  Causes: 1 the 60s wait makes misses, 2 lock-in (miss = refusal, no
+  recovery), 3 proximity weight concentrates pings, 4 seasonality. Side
+  issues: 1 filters hide responders, 2 hazmat tag, 3 live vs home location,
+  4 in-memory scores. Process gaps: 1 no requirement for how changes
+  interact, 2 wait change didn't reach handlers usably, 3 Availability
+  Confidence not visible. Built for me to present to the team.
 - **Responder comparison (established, database):** quiet four = Vesper,
   Farlight, The Undertow, Meteor Mite. Pings a week combined 48.7 to 15.1;
   the other 12 went 123.9 to 149.4. Quiet four's pings missed since 12 Aug:
@@ -277,6 +290,9 @@ Label: **established** (from data), **hypothesis**, **not tested**.
     and counted MISSED; every responder ahead of the one who takes it is
     penalised, and nobody is told the wait changed. This confirms what
     "gone before I could answer" means.
+  - Offers go one at a time, each with its full 60s window, and the scores
+    live in an in-memory dict in `history.py` (not tested: whether they are
+    persisted elsewhere; the long collapse in the data suggests they are).
   - `travel_time_minutes`, `push_to_device` and `poll_device` are stubs, so
     live location vs home area stays unknown.
 - **What the code does to the hypothesis:** the trigger looks like the 60s
@@ -313,7 +329,10 @@ Label: **established** (from data), **hypothesis**, **not tested**.
 - **Still open:** Availability Confidence status (Helen or Marcus); Wen Li's answers (was the same penalty for missed and
   turned down intended, should the score recover, why pings fell so far if
   a miss costs 0.03, live location vs home area for proximity, whether
-  hazmat callouts behave differently); Ravi's earlier Augusts and response
+  hazmat callouts behave differently, whether the yes-streak scores are
+  saved anywhere or reset on every service restart: `history.py` keeps them
+  in a plain in-memory dictionary `_scores = {}` and the code shown has no
+  storage, and the monthly release is a restart); Ravi's earlier Augusts and response
   times; Marcus's 14 Aug question. Answered by the code, no longer open:
   same penalty (yes), recovery (none), raw vs final (raw).
 

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release 4.2: stack-ranked hypotheses</title>
+<meta name="claude:search" content="A ranked list of eleven hypotheses explaining why fewer callout offers were accepted after a software release, in three groups: causes, side issues and process gaps. Each has a status label and bullet points for and against, with numbers. Light and dark styles. Also known as a hypothesis stack, issue tree or evidence matrix.">
+<style>
+  :root { color-scheme: light dark; }
+  .viz-root { --surface-1:#fff; --page:#f9f9f9; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#9a9a9a; --border:rgba(11,11,11,.10);
+    --g-cause:#d4561c; --g-side:#257de0; --g-proc:#7a5af8; --est:#00835f; --hyp:#b45f06; --nt:#666; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root {
+    --surface-1:#191919; --page:#0b0b0b; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#6d6d6d; --border:rgba(255,255,255,.12);
+    --g-cause:#e76624; --g-side:#338ced; --g-proc:#9b82fa; --est:#2cb88f; --hyp:#e5a04a; --nt:#9c9c9c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.45; }
+  .wrap { max-width:1000px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; font-weight:650; } .sub { color:var(--ink2); font-size:14px; margin:0 0 16px; }
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  h2 { font-size:17px; margin:22px 0 4px; font-weight:650; } .gd { color:var(--ink2); font-size:13px; margin:0 0 10px; }
+  .lab { display:inline-block; font-size:11px; font-weight:650; border:1px solid currentColor; border-radius:4px; padding:0 6px; white-space:nowrap; }
+  .lab.e { color:var(--est); } .lab.h { color:var(--hyp); } .lab.n { color:var(--nt); }
+  table { border-collapse:collapse; width:100%; font-size:13px; } th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--ink2); font-weight:600; font-size:12px; } td.rk { font-weight:650; width:34px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .hy { background:var(--surface-1); border:1px solid var(--border); border-left-width:5px; border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .hy.c { border-left-color:var(--g-cause); } .hy.s { border-left-color:var(--g-side); } .hy.p { border-left-color:var(--g-proc); }
+  .hh { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; } .rn { font-size:22px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .hh .t { font-size:16px; font-weight:650; flex:1; min-width:200px; } .one { color:var(--ink2); font-size:13px; margin:2px 0 10px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .col h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin:0 0 4px; color:var(--ink2); }
+  .col ul { margin:0; padding-left:18px; font-size:13px; } .col li { margin-bottom:4px; } .col li b { font-weight:650; }
+  .src { color:var(--ink2); font-size:11px; }
+  .note { color:var(--ink2); font-size:12px; margin-top:8px; }
+  @media (max-width:760px){ .cols{grid-template-columns:1fr;} }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <h1>Release 4.2: stack-ranked hypotheses</h1>
+  <p class="sub">Rook Dispatch · why fewer pings are taken since 12 Aug · pings 29 Jun – 6 Sep 2026, 155 tickets, four handler interviews, the routing code · ranked by likelihood given the evidence, within each group</p>
+
+  <div class="card">
+    <p style="margin:0 0 8px"><b>The short version.</b> The evidence points most strongly at the 60-second wait creating many more missed pings, and at the scoring making those misses stick. Seasonality is ranked third but is the first thing to test. Everything below is a rival explanation, a side issue, or a process gap. Nothing here is proven: we have no response times and no ranking scores.</p>
+    <p class="note" style="margin:0"><span class="lab e">Established</span> read in the data or code. <span class="lab h">Hypothesis</span> fits the evidence, not proven. <span class="lab n">Not tested</span> we can’t test it with what we have.</p>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th></th><th>Group</th><th>Hypothesis</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="rk">1</td><td><span class="dot" style="background:var(--g-cause)"></span>Cause</td><td>The 60s wait may turn slow replies into missed pings</td><td><span class="lab h">Hypothesis</span></td></tr>
+        <tr><td class="rk">2</td><td><span class="dot" style="background:var(--g-cause)"></span>Cause</td><td>Lock-in: a miss costs like a refusal and the score doesn’t recover on its own</td><td><span class="lab h">Hypothesis · code facts established</span></td></tr>
+        <tr><td class="rk">3</td><td><span class="dot" style="background:var(--g-cause)"></span>Cause</td><td>A seasonal August dip</td><td><span class="lab n">Not tested</span></td></tr>
+        <tr><td class="rk">4</td><td><span class="dot" style="background:var(--g-cause)"></span>Cause</td><td>More weight on closeness concentrates pings on a few responders</td><td><span class="lab n">Not tested</span></td></tr>
+        <tr><td class="rk">1</td><td><span class="dot" style="background:var(--g-side)"></span>Side issue</td><td>Persistent filters hide responders from handlers</td><td><span class="lab e">Established</span></td></tr>
+        <tr><td class="rk">2</td><td><span class="dot" style="background:var(--g-side)"></span>Side issue</td><td>Yes-streak scores are kept in memory and reset on restart</td><td><span class="lab n">Not tested</span></td></tr>
+        <tr><td class="rk">3</td><td><span class="dot" style="background:var(--g-side)"></span>Side issue</td><td>Proximity uses a stale or home location, not live position</td><td><span class="lab n">Not tested</span></td></tr>
+        <tr><td class="rk">4</td><td><span class="dot" style="background:var(--g-side)"></span>Side issue</td><td>The hazmat-tolerant tag is linked to who went quiet</td><td><span class="lab h">Hypothesis</span></td></tr>
+        <tr><td class="rk">1</td><td><span class="dot" style="background:var(--g-proc)"></span>Process gap</td><td>No written requirement for how the 4.2 changes interact</td><td><span class="lab e">Established</span></td></tr>
+        <tr><td class="rk">2</td><td><span class="dot" style="background:var(--g-proc)"></span>Process gap</td><td>The wait change didn’t reach handlers in a usable way</td><td><span class="lab h">Hypothesis</span></td></tr>
+        <tr><td class="rk">3</td><td><span class="dot" style="background:var(--g-proc)"></span>Process gap</td><td>Availability Confidence was committed for 4.2 and isn’t visible</td><td><span class="lab n">Not tested</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 style="color:var(--g-cause)">Causes of the dip</h2>
+  <p class="gd">What may have driven acceptance down, most likely first.</p>
+
+  <div class="hy c"><div class="hh"><span class="rn">1</span><span class="t">The 60s wait may turn slow replies into missed pings</span><span class="lab h">Hypothesis</span></div>
+    <p class="one">Cutting the wait from 90s to 60s means people who would have answered in 60–90 seconds now miss the callout.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>Missed pings rose from about 4 to 21–38 a week</b> after 12 Aug while turned-down pings stayed flat. <span class="src">pings data</span></li>
+      <li><b>“Gone before I could answer” tickets start on release day</b> (15 tickets, 11 responders, none before). 3 of 4 interviewed handlers describe it. <span class="src">tickets, interviews</span></li>
+      <li><b>At 60s the offer is withdrawn from the phone and counted as missed.</b> <span class="src">offer.py</span></li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>No response times</b> in the data, so we can’t show the missed replies would have come between 60 and 90 seconds.</li>
+      <li><b>The ranking weights changed in the same release</b>, so the two effects can’t be separated yet.</li>
+      <li><b>Acceptance recovered from 54% to 73% by 31 Aug</b> with no change, which a pure timeout effect doesn’t explain on its own.</li>
+    </ul></div></div></div>
+
+  <div class="hy c"><div class="hh"><span class="rn">2</span><span class="t">Lock-in: a miss costs like a refusal and the score doesn’t recover on its own</span><span class="lab h">Hypothesis · code facts established</span></div>
+    <p class="one">Step 2 of the same chain as cause 1: early misses lower a responder’s rank, they get asked less, and only an accepted ping (+0.08) brings the score back, so a responder who is rarely pinged has little chance to rebuild.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>The code does both:</b> a miss costs the same 0.12 as a refusal, and the score changes only when a ping is answered. A 2019 note on easing it back is still open. The code says “same either way”; it doesn’t say the choice was deliberate. <span class="src">history.py</span></li>
+      <li><b>All four quiet responders had 4 or more misses in 12–18 Aug</b>; none of the other 12 collapsed. Their pings fell from 48.7 to 15.1 a week combined. <span class="src">pings data</span></li>
+      <li><b>The order fits:</b> “gone” tickets start on 12 Aug, “quiet responder” tickets 5 days later and peak the week of 24 Aug. Farlight’s first ping after 5 days, and The Undertow’s after 9, were both missed. <span class="src">tickets</span></li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>One miss moves the final score by only 0.03</b> (0.048 before 4.2); four misses are 0.12, about 9 minutes of travel time, which may matter but is unproven for a drop from about 12 pings a week to about 1.5. <span class="src">config.py</span></li>
+      <li><b>The quiet-four group and the 4-miss cutoff were chosen after seeing the data.</b></li>
+      <li><b>No ranking scores</b> in the data, so we can’t see where the quiet four sit on the list.</li>
+    </ul></div></div></div>
+
+  <div class="hy c"><div class="hh"><span class="rn">3</span><span class="t">A seasonal August dip</span><span class="lab n">Not tested</span></div>
+    <p class="one">August is always soft, so the drop would have happened without the release. No numbers either way; <b>first to test</b> with Ravi’s earlier Augusts.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>Callouts dipped about 20%</b> in the week of 10 Aug and were still about 9% below baseline on 31 Aug. <span class="src">database</span></li>
+      <li><b>Acceptance recovered</b> from 54% to 73% by 31 Aug. <span class="src">pings data</span></li>
+      <li><b>Priya and Marcus both expected it</b>, but that is opinion on the wiki, with no numbers.</li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>Acceptance held at 75–78% for six weeks</b>, then fell in the release week itself, and the extra misses are missed pings, not refusals.</li>
+      <li><b>The drop sits with four named responders</b>, not spread evenly.</li>
+      <li><b>The database starts on 29 Jun.</b> Earlier Augusts from Ravi are needed to test it.</li>
+    </ul></div></div></div>
+
+  <div class="hy c"><div class="hh"><span class="rn">4</span><span class="t">More weight on closeness concentrates pings on a few responders</span><span class="lab n">Not tested</span></div>
+    <p class="one">Proximity went from 45% to 60% of the score and the yes-streak from 40% to 25%, so nearby responders win more often.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>The weights changed in 4.2.</b> <span class="src">config.py, changelog</span></li>
+      <li><b>The work moved.</b> The other 12 went from about 124 to 149 pings a week while the quiet four lost about 34. <span class="src">pings data</span></li>
+      <li><b>It was intended to shift work:</b> the release page says it was long requested by responders who cover wide areas.</li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>The quiet four share no area.</b> Meteor Mite and The Gale are both in Eastgate with the same handler, yet one fell (11.1 to 3.8) and the other rose (13.0 to 18.6).</li>
+      <li><b>No locations or ranking scores</b> in the data, and the travel-time code is blank in our copy.</li>
+      <li><b>It doesn’t explain why first-week misses line up</b> with who collapsed.</li>
+    </ul></div></div></div>
+
+  <h2 style="color:var(--g-side)">Side issues</h2>
+  <p class="gd">Real leads that may or may not drive acceptance.</p>
+
+  <div class="hy s"><div class="hh"><span class="rn">1</span><span class="t">Persistent filters hide responders from handlers</span><span class="lab e">Established</span></div>
+    <p class="one">Established as a ticket problem (13 against 2, plus 2 hidden-filter cases). Its effect on pings is not tested, and it is probably separate from the acceptance drop.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>13 filter tickets since 12 Aug against 2 before</b>, with silent resets. <span class="src">tickets</span></li>
+      <li><b>At least two cases</b> where a hidden filter caused missed responders. Priya called this cosmetic. <span class="src">tickets</span></li>
+    </ul></div><div class="col"><h3>Against it driving acceptance</h3><ul>
+      <li><b>It lives in the console, not the routing service</b> (“not in this service” in the changelog).</li>
+      <li><b>The missed-ping jump and the quiet-four collapse</b> show in the pings data and don’t need filters.</li>
+    </ul></div></div></div>
+
+  <div class="hy s"><div class="hh"><span class="rn">2</span><span class="t">Yes-streak scores are kept in memory and reset on restart</span><span class="lab n">Not tested</span></div>
+    <p class="one">If scores aren’t saved, every release would reset everyone to neutral.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>Scores sit in a plain dictionary</b> (<code>_scores = {}</code>) and the code shown has no storage. <span class="src">history.py</span></li>
+      <li><b>The monthly release is a restart.</b></li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>The quiet four stayed quiet for weeks</b> to 6 Sep, which suggests the scores are saved elsewhere or no restart happened.</li>
+      <li><b>Our copy of the code may be simplified.</b></li>
+    </ul></div></div></div>
+
+  <div class="hy s"><div class="hh"><span class="rn">3</span><span class="t">Proximity uses a stale or home location, not live position</span><span class="lab n">Not tested</span></div>
+    <p class="one">If the distance guess is off, the “closest” responder may not be.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>Closeness is now 60% of the score.</b> <span class="src">config.py</span></li>
+      <li><b>The README says availability covers “where they are”</b>, but not how it knows.</li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>The travel-time function is blank in our copy</b>, so we can’t tell live position from home area.</li>
+      <li><b>No location at the moment of a ping</b> in the data, and the quiet four share no area.</li>
+    </ul></div></div></div>
+
+  <div class="hy s"><div class="hh"><span class="rn">4</span><span class="t">The hazmat-tolerant tag is linked to who went quiet</span><span class="lab h">Hypothesis</span></div>
+    <p class="one">A lead, not a cause.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>All four quiet responders carry hazmat-tolerant</b>, the only tag all four share. <span class="src">responders table</span></li>
+      <li><b>4 of the 8 responders with the tag went quiet</b> and none of the 8 without it did.</li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>The other 4 tag-holders kept their pings.</b></li>
+      <li><b>We checked seven tags.</b> One named tag shared by all four would happen about 4% of the time by chance; across seven, a shared tag is less surprising.</li>
+      <li><b>The callouts table has no required-skills column</b>, so we can’t test whether hazmat callouts are answered slower.</li>
+    </ul></div></div></div>
+
+  <h2 style="color:var(--g-proc)">Process gaps</h2>
+  <p class="gd">Not data hypotheses, but gaps that may have let the problem through.</p>
+
+  <div class="hy p"><div class="hh"><span class="rn">1</span><span class="t">No written requirement for how the 4.2 changes interact</span><span class="lab e">Established</span></div>
+    <p class="one">The code matches each written line, but no line covers the combined effect.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>Every 4.2 item is a one-line roadmap entry or release note</b>, with no brief, success measure or expected effect on acceptance. <span class="src">wiki</span></li>
+      <li><b>Nothing says how a timeout should be scored.</b> The code treats it as a refusal.</li>
+      <li><b>Marcus’s 14 Aug question is unanswered:</b> should the weights apply to responders who’ve been turning jobs down?</li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>The code aligns with what was written</b>, so this is a gap in the requirements, not a code deviation.</li>
+      <li><b>We can’t show the gap caused the dip</b>, only that nobody specified the interaction.</li>
+    </ul></div></div></div>
+
+  <div class="hy p"><div class="hh"><span class="rn">2</span><span class="t">The wait change didn’t reach handlers in a usable way</span><span class="lab h">Hypothesis</span></div>
+    <p class="one">Handlers can’t explain what they see, so they can’t help their responders.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>Several tickets ask “is there a set time to answer?”</b> and whether a responder’s account is still active. <span class="src">tickets</span></li>
+      <li><b>3 of 4 interviewed handlers can’t see why</b> responders go quiet; about 12 tickets say the same.</li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>The 4.2 release page says it was published to handlers on release morning</b> and names the cut from 90 to 60 seconds, and Nadia linked one ticket theme to it.</li>
+      <li><b>So the gap may be reach and plain wording</b>, and the responders using the phone app, not whether it was mentioned.</li>
+      <li><b>Cheap to check now:</b> telling handlers the wait value needs no config change, and shows whether they had missed the note.</li>
+    </ul></div></div></div>
+
+  <div class="hy p"><div class="hh"><span class="rn">3</span><span class="t">Availability Confidence was committed for 4.2 and isn’t visible</span><span class="lab n">Not tested</span></div>
+    <p class="one">A committed item with no trace in the release. <b>Cheapest first question to resolve:</b> one answer from Marcus or Helen.</p>
+    <div class="cols"><div class="col"><h3>For</h3><ul>
+      <li><b>Committed for 4.2</b> on the roadmap, last reviewed 30 Jun: “show a confidence score alongside a responder’s stated availability.”</li>
+      <li><b>Not in the release notes, the changelog or <code>availability.py</code>.</b></li>
+    </ul></div><div class="col"><h3>Against, or still missing</h3><ul>
+      <li><b>It may live in the console</b>, outside the routing code we have.</li>
+      <li><b>No evidence it caused, or would have prevented, the dip.</b></li>
+    </ul></div></div></div>
+
+  <div class="card">
+    <p style="margin:0 0 6px"><b>Suggested sequence.</b> 1. Tell Marcus. 2. Wen Li answers Marcus’s 14 Aug question. 3. Restore the wait to 90s on its own, with success defined in advance (missed pings back to about 4 a week, acceptance about 77%). Alongside: tell handlers the wait value, and ask Ravi for earlier Augusts and Helen or Marcus where Availability Confidence stands.</p>
+    <p class="note" style="margin:0">Process gaps are ordered by evidence (established first). Handler communication is a close second and the easiest to act on.</p>
+  </div>
+
+  <p class="note">Sources: rook-database (pings 29 Jun – 6 Sep, support_tickets to 7 Sep, responders), four handler interviews, the Rook wiki (4.2 page, Q3 roadmap), and the dispatch-routing code (config.py, history.py, offer.py, routing.py, availability.py). Ticket categories are keyword-grouped and approximate. Before = 29 Jun – 11 Aug, after = 12 Aug – 6 Sep.</p>
+</div>
+</body>
+</html>
