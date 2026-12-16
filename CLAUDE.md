@@ -390,8 +390,49 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   over time, D one-off lift), our recommendation (A first with success set
   in advance, then B and C together with scores saved if Wen Li confirms; D
   as fallback), who and by when, and the ask: agree the hypothesis order.
-  No clickable prototype yet. `brief-hype-video-45s.mp4` was built from an
-  earlier version of the brief and is out of date.
+  `brief-hype-video-45s.mp4` was built from an earlier version of the brief
+  and is out of date. The brief's evidence line now links the prototype.
+- **Prototypes (all in `05-super-speed/`, self-contained HTML, light and
+  dark, built from the brief; layouts, wording and reply times are assumed,
+  data is real, nothing proposed is built):**
+  - `prototype.html`: Vesper's two phones side by side, a 60 s wait against
+    a 90 s wait, reply-time slider, six steps (the last, "The way back
+    (proposed)", shows options A-C), score panel labelled for the team only,
+    and a standing "hypothesis, not a forecast" banner with the still-quiet
+    case (Farlight 12 to 0, The Undertow 12 to 1).
+  - `responder-phone-prototype.html`: one phone (home, ping with countdown,
+    taken, missed, passed on, This week, What changed 4.0/4.1/4.2, profile).
+    Switch between Today's app and the proposed version; pick Vesper,
+    Farlight, The Gale or Meteor Mite; text size; shows real weekly pings
+    and missed counts.
+  - `handler-console-prototype.html`: handler console (My responders board,
+    responder detail, Enter incident). Today never shows a score or a
+    reason; Proposed adds Quiet / Busier than usual flags, a quiet-and-busy
+    pairing, and missed counts for the handler's own responders only, with
+    Hide and "not for performance reviews". Incident uses the signed-in
+    handler's own responders and tags; the 60/90 choice is a demo-only
+    control.
+  - `final-prototype.html`: existing rules and changed rules side by side,
+    each with console and phone, a rules table, a data table, one "send the
+    same callout in both worlds" button and a shared reply-time slider
+    (same reply: 60 s misses at 75 s, 90 s catches it). `side-by-side.html`:
+    the simpler one-console-one-phone version for illustration. Both embed
+    the two prototypes inside the file, so if those two are edited the
+    embedded copies must be regenerated.
+- **Panel review of the prototypes (role-play, not real people):** ten
+  personas (Vesper, Farlight, The Undertow, The Gale, Nightwell; Aunt Dot,
+  Kip, Linda Pruitt, Desmond Okafor, Marjorie Sung; three Opus, four
+  Sonnet, three Haiku) reviewed all three prototypes over three rounds.
+  Must-fix, all applied: the false "no change to your standing" line
+  (a miss lowers rank, same as a refusal); the incident simulator pinging
+  Vesper whoever signed in; label today against proposed; "hypothesis, not
+  a forecast" plus a still-quiet case; a proposed way-back screen; missed
+  counts shown to the handler's own responders only, with Hide; no fake
+  precision on responder screens ("about 6 min away" removed); busy and
+  quiet states. Not built: a "tell me too" alert for handlers (Aunt Dot's
+  ask, also needed on the board) and a report-a-quiet-responder path.
+  Small known gaps: score maths still in the story page's team-only side
+  panel; text size only scales what the page controls.
 - **Recommendation and further recommendations** (on the hypothesis stack
   page): restore 90s alone after telling Marcus and getting Wen Li's answers;
   success = missed about 4 a week, quiet four about 12 pings a week each,
@@ -403,9 +444,10 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   every routing change, Availability Confidence and the Q3 roadmap, revisit
   proximity only after the 90s result).
 - **Prompts saved:** my typed prompts for this session are filed in
-  `02-super-hearing`, `03-rewind` and `04-x-ray-vision` `prompts.md`
-  (split by theme). Prompts from "Read director-request" onward are not in
-  them yet.
+  `02-super-hearing`, `03-rewind`, `04-x-ray-vision` and `05-super-speed`
+  `prompts.md` (split by theme). Prompts after the panel review request
+  (fix must-fix items, side-by-side views, fix blank data) are not in
+  `05-super-speed/prompts.md` yet.
 
 ### Output preferences (how I like findings shown)
 Taken from what I asked for in Module 2; follow these unless I say otherwise.
