@@ -16,19 +16,21 @@ In order of likelihood: (1) the 60s wait may turn slow replies into missed pings
 |---|---|---|---|
 | A. Restore 90s only | `OFFER_TIMEOUT_SECONDS` in `config.py` | Stops the extra misses if they are slow replies | Doesn't return the pings the quiet four lost |
 | B. Cheaper miss | A missed ping costs less than a refusal in `history.py` | A slow reply isn't punished like a "no" | Doesn't undo scores already lowered |
-| C. Recovery over time | Scores ease back toward neutral (the open 2019 note) | A rarely pinged responder can rebuild | Needs scores saved and a time-based step |
+| C. Recovery over time | Scores ease back toward neutral (the open 2019 note) | A rarely pinged responder can rebuild | Needs scores saved (one number per responder, no legal identity) and a time-based step; check against Security Policy 4.1 before design (not yet read) |
 | D. One-off lift | Reset the quiet four's scores by hand | Fast, shows if volume returns | Hides the cause and can recur |
 
 ## 5. Our recommendation
-Restore the 90s wait first, on its own with success set in advance (missed pings back to about 4 a week, the quiet four back to about 12 pings a week each, acceptance back to about 77%), then, if Wen Li confirms, build B and C together as one design with scores saved. Treat D as a fallback if the quiet four stay quiet after A. *Hypothesis-based, with caveats: several changes landed at once, A alone could bring acceptance to about 76% only if every extra miss is a slow reply, and we stop and rethink if misses fall and the quiet four stay quiet.*
+Restore the 90s wait first, on its own with success set in advance and judged after two full weeks at 90s (missed pings back to about 4 a week, the quiet four back to about 12 pings a week each, acceptance back to about 77%), then, if Wen Li confirms, build B and C together as one design with scores saved. Treat D as a fallback if the quiet four stay quiet after A. *Hypothesis-based, with caveats: several changes landed at once, A alone could bring acceptance to about 76% only if every extra miss is a slow reply, and we stop and rethink if misses fall and the quiet four stay quiet.*
 
 ## 6. Who we need, and by when
+Marcus's Dispatch engineering team owns the build; days count from the week of 24 Aug.
+
 | Who | What | By |
 |---|---|---|
-| Marcus | Be told before any change; scope B and C and say whether scores survive a restart; pull response times | Before any change; day 7 |
-| Wen Li | Answer the 14 Aug question and the score questions | Day 7 |
-| Ravi | Earlier Augusts and response times | Day 7 |
-| Helen | Agree the restore and the success measure | Day 14 |
+| Marcus | Be told before any change; scope B and C and say whether scores survive a restart; pull response times | Before any change; day 7 (30 Aug) |
+| Wen Li | Answer the 14 Aug question and the score questions | Day 7 (30 Aug) |
+| Ravi | Earlier Augusts and response times | Day 7 (30 Aug) |
+| Helen | Agree the restore and the success measure | Day 14 (6 Sep) |
 
 ## 7. What we need from this session
 Agree the order of the hypotheses, which sets what engineering checks first and what it holds off building until the evidence is in. Tell us which rank you would change and what evidence would move it. *Everything above is labelled so the room can see what is established and what is a hypothesis.*
