@@ -144,8 +144,9 @@ comments) and `00-rook/company/notes/handoff-from-priya.docx`.
 - Open questions in my ranking write-up for Wen Li: same penalty for missed
   and turned down? Should the score recover over time? Was applying the 4.2
   weights to responders who'd been turning pings down deliberate?
-- Not yet read: wiki Research, Company and Rook Supply pages;
-  `05-super-speed/director-request.txt`; the `06-sidekicks/briefs/`.
+- Not yet read: wiki Research, Company and Rook Supply pages; the
+  `06-sidekicks/briefs/`. (`05-super-speed/director-request.txt` is now read:
+  see Learned in Module 5.)
 
 ### Learned in Module 2
 Label: **established** (from data), **hypothesis**, **not tested**.
@@ -242,15 +243,52 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   scatter, dumbbell and table for all 16, click for detail) and
   `responder-lenses-4-2.html` (six lenses: volume, misses, refusals,
   tickets, capability tags, handler and area).
-- **Hypothesis stack:** `hypothesis-stack-4-2.html` ranks 11 hypotheses in
-  three groups, by likelihood given the evidence, each with 2-3 bullets for
-  and against and one label (established / hypothesis / not tested).
-  Causes: 1 the 60s wait makes misses, 2 lock-in (miss = refusal, no
-  recovery), 3 proximity weight concentrates pings, 4 seasonality. Side
-  issues: 1 filters hide responders, 2 hazmat tag, 3 live vs home location,
-  4 in-memory scores. Process gaps: 1 no requirement for how changes
-  interact, 2 wait change didn't reach handlers usably, 3 Availability
-  Confidence not visible. Built for me to present to the team.
+- **Hypothesis stack (final, after the stakeholder debate):**
+  `hypothesis-stack-4-2.html` ranks 11 hypotheses in three groups by
+  likelihood given the evidence, each with for/against bullets, a label
+  (established / hypothesis / not tested) and a confidence x impact score
+  (1-5 each, my judgment, not data). Causes: 1 the 60s wait may turn slow
+  replies into missed pings (20), 2 lock-in, step 2 of the same chain (12),
+  3 seasonality (6; ranked third, first to test), 4 proximity weight (4).
+  Side issues: 1 filters (6), 2 in-memory scores (3), 3 stale or home
+  location (3), 4 hazmat tag (4; by score it would sit above 2 and 3).
+  Process gaps: 1 no requirement for how the changes interact (15), 2 the
+  wait change didn't reach handlers usably (6), 3 Availability Confidence
+  not visible (2; cheapest first question to resolve).
+  **Correction:** an earlier draft of this note had proximity 3rd and
+  seasonality 4th, and hazmat 2nd among side issues. The debate moved them
+  (the Meteor Mite / The Gale pair, same handler and area, moved opposite
+  ways, weakening proximity). Wen Li's persona withdrew a "deliberate 2019
+  choice" claim: the code only says "same either way".
+- **Stakeholder debate (role-play, not the real people):** six persona
+  agents (Helen, Marcus, Wen Li, Nadia, Ravi, Sofia; Opus and Sonnet)
+  debated three rounds and all accepted the order. Changes applied: label
+  seasonality "not tested, first to test"; say the score doesn't recover on
+  its own (an accepted ping adds 0.08) and that four misses cost 0.12, about
+  9 minutes of travel time; note the quiet-four group and 4-miss cutoff were
+  chosen after seeing the data. Split left: Sofia wanted handler
+  communication first among process gaps; Nadia wanted handlers told the
+  wait now. Published as a private artifact (slug
+  `183dfe07-d848-437a-9bb7-b6ba15799574`); I share it from claude.ai.
+- **Restore-90s model (hypothesis, scenario not forecast):** no response
+  times, so sliders set how many extra missed pings come back (95 extra over
+  the four weeks since 10 Aug) and how many are taken (78%, the pre-4.2
+  split). Pre 76.8%, observed 64.7%. All back = 75.8%; 75% back = 73.0%;
+  50% = 70.2%; 25% = 67.5%. Reaching the pre-4.2 rate needs about 90%+ back
+  and about 90%+ taken. Pages: `model-restore-90s-4-2.html` (line),
+  `model-restore-90s-bridge-grid-4-2.html`, `model-restore-90s-full-4-2.html`
+  (all views, shared sliders), `responders-restore-90s-4-2.html` (per
+  responder; extra misses sum to the same 95).
+- **Normal-range baseline (established, rough: six weeks, no earlier
+  Augusts):** pre-4.2 acceptance 76.8% (74.7-78.9%); missed 4 a week (1-7);
+  every week since is outside it, acceptance on 31 Aug still about 4 sd
+  low. `responders-normal-range-4-2.html`: the quiet four are -12 to -17 sd
+  on pings; Corporal Ashgrove and Halfmoon are about -4 sd (a spectrum);
+  10 of 16 are above their own normal. **Refinement:** the quiet four did
+  not drop at once: 43, 16, 6, then 3 pings a week, still sliding on 31 Aug
+  while acceptance recovered because the other twelve took more. The 15.1 a
+  week average hides this. Restoring 90s alone would not return that volume
+  (hypothesis).
 - **Responder comparison (established, database):** quiet four = Vesper,
   Farlight, The Undertow, Meteor Mite. Pings a week combined 48.7 to 15.1;
   the other 12 went 123.9 to 149.4. Quiet four's pings missed since 12 Aug:
@@ -336,6 +374,39 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   times; Marcus's 14 Aug question. Answered by the code, no longer open:
   same penalty (yes), recovery (none), raw vs final (raw).
 
+### Learned in Module 5
+- **Helen's request (`05-super-speed/director-request.txt`):** engineering
+  says the fix is small enough to ship this afternoon, but she doesn't want
+  "a number quietly changed". Wen Li left a note beside the code years ago
+  asking whether it should work this way, and nobody answered (the 2019
+  note on easing the score back). Before anyone touches code she wants a
+  one-pager, rough is fine, clickable even better, showing what we would
+  build instead "from the point of view of the person it happens to".
+- **My brief (rebuilt, for engineering to scope the work):**
+  `05-super-speed/brief.md` and `one-pager-4-2-brief.html` (one A4 page, 7
+  sections): where we are, our view (a stuck score, not a number), what to
+  investigate first (response times, Wen Li's answers, earlier Augusts),
+  four options for a way back (A restore 90s, B cheaper miss, C recovery
+  over time, D one-off lift), our recommendation (A first with success set
+  in advance, then B and C together with scores saved if Wen Li confirms; D
+  as fallback), who and by when, and the ask: agree the hypothesis order.
+  No clickable prototype yet. `brief-hype-video-45s.mp4` was built from an
+  earlier version of the brief and is out of date.
+- **Recommendation and further recommendations** (on the hypothesis stack
+  page): restore 90s alone after telling Marcus and getting Wen Li's answers;
+  success = missed about 4 a week, quiet four about 12 pings a week each,
+  acceptance about 77%; stop and rethink if misses fall but the quiet four
+  stay quiet, or earlier Augusts show the same dip. Eleven further actions
+  A-K (tell handlers the wait now, fix the silent filter resets, weekly
+  early-warning numbers, one question set to Wen Li, one change at a time,
+  cheaper miss, recovery over time, one-off lift as a fallback, a brief for
+  every routing change, Availability Confidence and the Q3 roadmap, revisit
+  proximity only after the 90s result).
+- **Prompts saved:** my typed prompts for this session are filed in
+  `02-super-hearing`, `03-rewind` and `04-x-ray-vision` `prompts.md`
+  (split by theme). Prompts from "Read director-request" onward are not in
+  them yet.
+
 ### Output preferences (how I like findings shown)
 Taken from what I asked for in Module 2; follow these unless I say otherwise.
 - **Show timelines as a visual, not only a table.** I asked for "a better
@@ -373,5 +444,13 @@ Taken from what I asked for in Module 2; follow these unless I say otherwise.
   established vs hypothesis, and list asks per person (who, what, by when).
 - **Video:** when asked, build it from the named source document, same
   sections and wording, 45s unless told otherwise.
+- **Scenario models:** when I ask to "model" something, build sliders for the
+  assumptions, a bridge or grid for the sensitivity, a per-item version, and
+  state what the model can't see. Interview me in rounds before a brief; I
+  may re-run an interview with different answers, so replace the old brief
+  only when I say so.
+- **Save and merge:** I say "save my work" (course save script) and then
+  "merge it into main" (fast-forward). Don't commit on my own.
 - **Keep it in this folder.** Don't publish outside this directory (see
-  Session scope).
+  Session scope). The one exception so far: a private artifact of the
+  hypothesis stack, at my request, which I share myself.
