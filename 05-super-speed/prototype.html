@@ -62,6 +62,7 @@
 
   <div class="steps" id="steps" role="tablist"></div>
 
+  <div class="card notice" id="hyp"><b>Hypothesis, not a forecast.</b> The 90 s scenario assumes slow replies come back as taken pings, and we have no response times to check that. The data also shows quiet responders may <i>stay</i> quiet: Farlight went from about 12 pings a week to 0 and The Undertow to 1, and restoring the wait alone may not bring them back.</div>
   <div class="main">
     <div>
       <div class="stage" id="stage"></div>
@@ -78,7 +79,7 @@
 <script>
 const WEEKS=['29 Jun','6 Jul','13 Jul','20 Jul','27 Jul','3 Aug','10 Aug','17 Aug','24 Aug','31 Aug'], VP=[14,13,15,14,13,14,12,5,2,1];
 const PRE=VP.slice(0,6), pm=PRE.reduce((a,b)=>a+b,0)/6, ps=Math.sqrt(PRE.reduce((a,b)=>a+(b-pm)**2,0)/5), LO=pm-2*ps, HI=pm+2*ps;
-const STEPS=['The ping arrives','The clock runs','It happens again','The quiet weeks','Aunt Dot’s console'];
+const STEPS=['The ping arrives','The clock runs','It happens again','The quiet weeks','Aunt Dot’s console','The way back (proposed)'];
 let step=0, rt=75, simT=0, raf=0, done=false;
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -92,7 +93,7 @@ function callCard(wait,remaining){const pct=clamp(remaining/wait*100,0,100);
   <div class="btns"><div class="b">Turn down</div><div class="b go">Take it</div></div>`;}
 function resultCard(kind){return kind==='taken'
   ?`<div class="bar"><span>9:42</span><span>Old Town</span></div><div class="app">Rook Dispatch</div><div class="res ok">You’re on this callout<small>Taken at ${Math.round(rt)} s</small></div><div class="call"><p>Old Town · hazmat spill, residential block</p></div>`
-  :`<div class="bar"><span>9:42</span><span>Old Town</span></div><div class="app">Rook Dispatch</div><div class="res bad">Callout no longer available<small>The offer went to someone else</small></div><div class="call"><p>You were still reading it. Nothing tells you why it went, or that this counts against you.</p></div>`;}
+  :`<div class="bar"><span>9:42</span><span>Old Town</span></div><div class="app">Rook Dispatch</div><div class="res bad">Callout no longer available<small>The offer went to someone else</small></div><div class="call"><p>You were away from the phone. Nothing tells you why it went, or that a miss lowers your place for later callouts.</p></div>`;}
 function phone(cls,title,html){return `<div class="world ${cls}"><h2>${title}</h2><div class="phone">${html}</div></div>`;}
 function chart(withBand){const w=240,h=120,mx=16,x=i=>14+i*(w-28)/9,y=v=>h-14-(v/mx)*(h-24);let s=`<svg viewBox="0 0 ${w} ${h+16}">`;
   if(withBand)s+=`<rect x="14" y="${y(HI)}" width="${w-28}" height="${y(LO)-y(HI)}" fill="var(--w90)" opacity=".18"/><line x1="14" x2="${w-14}" y1="${y(pm)}" y2="${y(pm)}" stroke="var(--w90)" stroke-dasharray="3 2"/>`;
@@ -113,20 +114,24 @@ function render(){
   else if(step===3){a=`<div class="bar"><span>9:41</span><span>Old Town</span></div><div class="app">Your pings a week</div>${chart(false)}<div class="call"><p>Real data: 14, 13, 15, 14, 13, 14 before 4.2, then 12, 5, 2, 1.</p></div>`;
     b=`<div class="bar"><span>9:41</span><span>Old Town</span></div><div class="app">Your pings a week</div>${chart(true)}<div class="call"><p>Same real data, with the before-4.2 normal range (${LO.toFixed(0)} to ${HI.toFixed(0)}) shaded. The 90s world is not forecast here.</p></div>`;
     cap='Vesper’s pings, week by week. The weeks are real; the shaded band is her own pre-4.2 normal.';}
-  else {const con=(who)=>`<div class="con"><b>Aunt Dot’s console</b> <span style="color:var(--ink2);font-size:12px">· Old Town · flight, de-escalation, hazmat-tolerant</span><table><thead><tr><th>Responder</th><th>Pings a week (last 10 weeks)</th><th>Now</th></tr></thead><tbody><tr><td><b>Vesper</b></td><td>${VP.join(', ')}</td><td><b>${VP[9]}</b></td></tr></tbody></table><div style="margin-top:8px">${chart(who)}</div></div>`;
+  else if(step===4){const con=(who)=>`<div class="con"><b>Aunt Dot’s console</b> <span style="color:var(--ink2);font-size:12px">· Old Town · flight, de-escalation, hazmat-tolerant</span><table><thead><tr><th>Responder</th><th>Pings a week (last 10 weeks)</th><th>Now</th></tr></thead><tbody><tr><td><b>Vesper</b></td><td>${VP.join(', ')}</td><td><b>${VP[9]}</b></td></tr></tbody></table><div style="margin-top:8px">${chart(who)}</div></div>`;
     a=con(false);b=`<div class="con"><b>The same screen, if the weeks stayed at the before-4.2 level</b><div style="margin-top:8px;font-size:12.5px;color:var(--ink2)">Aunt Dot would see 12 to 15 pings a week, as in the six weeks before 4.2. This is the normal range, not a forecast.</div><div style="margin-top:8px">${chart(true)}</div></div>`;
     cap='What Aunt Dot sees: Vesper’s pings falling week by week. Her interview and tickets describe the same quiet-responder story.';}
+  else {const bar='<div class="bar"><span>9:41</span><span>Old Town</span></div><div class="app">Rook Dispatch</div>';
+    a=bar+'<div class="res bad">Callout no longer available<small>The offer went to someone else</small></div><div class="call"><p>Today: a 60 s wait, and nothing tells you that a miss lowers your place for later callouts.</p></div>';
+    b=bar+'<div class="call"><h3>Proposed, not built</h3><p>1. The wait is shown before and during every ping: “You have 90 s.”</p><p>2. A missed ping costs less than a refusal.</p><p>3. Your place recovers over time, even if you are not pinged.</p></div><div class="call"><p><b>Hypothesis.</b> The 90 s wait may not bring quiet responders back by itself.</p></div>';
+    cap='Options A to C from the brief. A (restore 90 s) goes first and on its own; B and C only if Wen Li confirms the score rules. The still-quiet case: Farlight 12 to 0 pings a week, The Undertow 12 to 1. Nothing here is built.';}
   if(step===2||step===3||step===4){$('stage').innerHTML=(step===2?
-      phone('w60','Today: 60 s wait',a)+phone('w90','With a 90 s wait',b):
-      step===3?phone('w60','Today: 60 s wait',a)+phone('w90','Before 4.2 normal',b):
-      `<div class="world w60"><h2>Today: 60 s wait</h2>${a}</div><div class="world w90"><h2>Before 4.2 normal</h2>${b}</div>`);}
-  else $('stage').innerHTML=phone('w60','Today: 60 s wait',a)+phone('w90','With a 90 s wait',b);
+      phone('w60','Today: 60 s wait',a)+phone('w90','90 s scenario · hypothesis',b):
+      step===3?phone('w60','Today: 60 s wait',a)+phone('w90','Her pre-4.2 normal · reference, not a forecast',b):
+      `<div class="world w60"><h2>Today: 60 s wait</h2>${a}</div><div class="world w90"><h2>Her pre-4.2 normal · reference, not a forecast</h2>${b}</div>`);}
+  else $('stage').innerHTML=phone('w60','Today: 60 s wait',a)+phone('w90',step===5?'Proposed · not built':'90 s scenario · hypothesis',b);
   $('cap').textContent=cap; side(); table();
 }
 function side(){const n=nResolved(),s60=score(60,n),s90=score(90,n),fin=s=>.25*(s-.5),mins=d=>(d/.6*45);
   const row=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
   const f=(s)=>{const d=fin(s);return (d>=0?'+':'')+d.toFixed(3)+' ('+(d>=0?'+':'−')+Math.abs(mins(d)).toFixed(1)+' min)';};
-  $('side').innerHTML=`<h3>Behind the scenes <span class="lab n">What nobody sees</span></h3><div class="notice" style="margin-bottom:6px">Vesper never sees this score, and neither does Aunt Dot. It starts at 0.50 for everyone (illustrative start). Callouts resolved so far: <b>${n}</b>.</div>
+  $('side').innerHTML=`<h3>Behind the scenes <span class="lab n">For the team. Never shown to responders</span></h3><div class="notice" style="margin-bottom:6px">Vesper never sees this score, and neither does Aunt Dot. It starts at 0.50 for everyone (from the code). Callouts resolved so far: <b>${n}</b>.</div>
    <div class="pill60">Today (60 s)</div>${row('Reply time '+rt+' s',outcome(60)==='taken'?'taken':'missed')}${row('Score',s60.toFixed(2))}${row('Final-score effect',f(s60))}
    <div class="pill90" style="margin-top:8px">With 90 s</div>${row('Reply time '+rt+' s',outcome(90)==='taken'?'taken':'missed')}${row('Score',s90.toFixed(2))}${row('Final-score effect',f(s90))}
    <div class="notice" style="margin-top:8px">A miss costs 0.12 on the raw score, the same as a refusal; a taken ping adds 0.08. The final effect is the raw change × 0.25, and the minutes line converts it to travel time (0.60 weight, 45-minute horizon). The score only changes when a ping is answered, so a responder who is rarely pinged has little chance to climb back <span class="lab h">Hypothesis</span> for Vesper.</div>`;}

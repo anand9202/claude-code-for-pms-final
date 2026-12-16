@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rook Dispatch: existing rules and changed rules, handler and responder side by side</title>
+<style>
+:root{--bg:#eef0f3;--panel:#fff;--ink:#1b1f24;--ink2:#5a626c;--line:#dde1e6;--accent:#2a7de1;--warn:#d4501a;--ok:#0a8a5f;--chip:#eef2f7;--prop:#6b46c1}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f12;--panel:#171a1f;--ink:#e8ebef;--ink2:#9aa3ad;--line:#2a2f36;--accent:#5aa2f5;--warn:#f0784a;--ok:#3cc796;--chip:#222730;--prop:#b79cf5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:20px}
+h1{font-size:1.3em;margin:0 0 8px}h2{font-size:1.05em;margin:0 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--ink2)}
+.card b{color:var(--ink)}.card.hyp{border-color:var(--prop)}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:5px;padding:0 5px;font-size:11px;margin:0 2px;font-weight:600}
+.tag.d{color:var(--ok)}.tag.c{color:var(--accent)}.tag.a{color:var(--warn)}.tag.p{color:var(--prop)}
+.ctl{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.ctl label{color:var(--ink);font-weight:600}.ctl select,.ctl input[type=range]{font:inherit;margin-left:6px}
+.ctl select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+button.go{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.go.s{background:var(--chip);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2)}
+td.e{color:var(--ink)}td.p{color:var(--ink)}
+.row{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.row.p{border-color:var(--prop)}
+.row h2 span{font-weight:400;color:var(--ink2);font-size:.9em}
+.worlds{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:1100px){.worlds{grid-template-columns:1fr}}
+.pair{display:block}.col{margin-bottom:10px}.col.phc iframe{max-width:372px;display:block;margin:0 auto}
+.col h3{margin:0 0 6px;font-size:.85em;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+iframe{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+iframe.con{height:560px}iframe.ph{height:740px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Existing rules and changed rules, handler and responder side by side</h1>
+<div class="card"><b>What is real and what is not.</b> <span class="tag d">Data</span> the three responders' pings, areas, tags and handlers come from the database. <span class="tag c">Code</span> the existing rules (60 s wait; a missed ping costs the same 0.12 as a refusal; an accepted ping adds 0.08; nothing recovers on its own; nobody sees the score) come from <code>config.py</code>, <code>history.py</code> and <code>offer.py</code>. <span class="tag p">Proposed</span> the changed rules come from the brief's options A to C and the panel review: not built. <span class="tag a">Assumed</span> every screen layout and the responder's reply time: we have no screenshots and no response times.</div>
+<div class="card hyp"><b>Hypothesis, not a forecast.</b> Restoring the 90 s wait may not bring quiet responders back by itself, and Wen Li has not confirmed the score rules. Farlight fell from about 12 pings a week to 0 and The Undertow to 1; a cheaper miss and recovery over time are ideas, not results.</div>
+
+<div class="card"><h2>The rules, side by side</h2>
+<table><thead><tr><th>Rule</th><th>Existing (Release 4.2, today)</th><th>Changed (proposed, not built)</th></tr></thead><tbody>
+<tr><td><b>Ping wait</b></td><td class="e">60 s, set in the release. Handlers can't change it. The app doesn't show it before a ping.</td><td class="p">90 s first (option A), shown to the responder on every ping and to handlers in plain words.</td></tr>
+<tr><td><b>A missed ping</b></td><td class="e">Counts as a refusal: lowers rank by 0.12 on the raw score.</td><td class="p">Costs less than a refusal (option B, size to be decided with Wen Li).</td></tr>
+<tr><td><b>Recovery</b></td><td class="e">None. The score changes only when a ping is answered, so someone who isn't pinged can't earn credit back.</td><td class="p">Rank recovers over time, even without pings (option C). Scores saved, not held in memory.</td></tr>
+<tr><td><b>What the handler sees</b></td><td class="e">Pings a week. No reason, no missed counts. A quiet responder looks available.</td><td class="p">Quiet and busier-than-usual flags, missed counts for their own responders only, a quiet/busy pairing in one area.</td></tr>
+<tr><td><b>What the responder sees</b></td><td class="e">The ping and a countdown. After a miss: "no longer available", no reason. Nothing says a miss lowers their place.</td><td class="p">The wait on every ping, an explanation after a miss or refusal, missed counts on This week, and a best-case and still-quiet note.</td></tr>
+</tbody></table></div>
+
+<div class="card"><h2>The data behind both screens <span class="tag d">Data</span></h2><div class="sm" id="dsub" style="margin-bottom:6px"></div><table id="dtab"></table></div>
+<div class="card ctl">
+  <label>Handler <select id="who"><option>Aunt Dot</option><option>Linda Pruitt</option><option>Kip</option></select></label>
+  <label>Responder replies after <input type="range" id="rt" min="10" max="120" value="75"> <b id="rtv">75 s</b> <span class="tag a">Assumed</span></label>
+  <label><input type="checkbox" id="auto" checked> Reply automatically (the same reply in both worlds)</label>
+  <label>Clock <select id="sp"><option value="8" selected>8× faster</option><option value="1">Real time</option></select></label>
+  <button class="go" id="both">Send the same callout in both worlds</button>
+  <button class="go s" id="reset">Reset</button>
+</div>
+<div class="card">Try it: leave the reply at 75 s and press the button. Under the existing rules the offer is withdrawn at 60 s and counted missed, and the handler sees it move on. Under the changed rules the 90 s wait catches the reply. Untick automatic reply to answer on the phone yourself, or press "Send callout" in either console. The responder side follows the handler you pick: Aunt Dot and Vesper, Linda Pruitt and Farlight, Kip and Meteor Mite.</div>
+
+<div class="worlds">
+<div class="row" id="r0"><h2>Existing rules <span>Release 4.2, what runs today</span></h2>
+ <div class="pair"><div class="col"><h3>Handler console</h3><iframe class="con" id="c0" title="Handler console, existing rules"></iframe></div>
+ <div class="col phc"><h3>Responder phone</h3><iframe class="ph" id="p0" title="Responder phone, existing rules"></iframe></div></div></div>
+<div class="row p" id="r1"><h2>Changed rules <span>proposed, not built, hypothesis</span></h2>
+ <div class="pair"><div class="col"><h3>Handler console</h3><iframe class="con" id="c1" title="Handler console, changed rules"></iframe></div>
+ <div class="col phc"><h3>Responder phone</h3><iframe class="ph" id="p1" title="Responder phone, changed rules"></iframe></div></div></div>
+</div>
+</div>
+<script type="text/plain" id="src-con"><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rook Dispatch console: a handler's view (prototype)</title>
+<style>
+:root{--bg:#eef0f3;--panel:#fff;--ink:#1b1f24;--ink2:#5a626c;--line:#dde1e6;--accent:#2a7de1;--warn:#d4501a;--ok:#0a8a5f;--nav:#1e2530;--navink:#cfd6df;--chip:#eef2f7;--prop:#6b46c1}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f12;--panel:#171a1f;--ink:#e8ebef;--ink2:#9aa3ad;--line:#2a2f36;--accent:#5aa2f5;--warn:#f0784a;--ok:#3cc796;--nav:#0a0c0f;--navink:#aeb7c2;--chip:#222730;--prop:#b79cf5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px}
+.notice{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.notice b{color:var(--ink)}.notice.hyp{border-color:var(--prop)}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:5px;padding:0 5px;font-size:11px;margin:0 2px;font-weight:600}
+.tag.d{color:var(--ok)}.tag.c{color:var(--accent)}.tag.a{color:var(--warn)}.tag.p{color:var(--prop)}
+.console{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px #0002}
+.top{background:var(--nav);color:var(--navink);display:flex;align-items:center;gap:16px;padding:10px 16px;flex-wrap:wrap}
+.top .logo{color:#fff;font-weight:700;letter-spacing:.02em}
+.top .grow{flex:1}
+.top select,.top button{background:#2b3442;color:#fff;border:1px solid #3a4556;border-radius:6px;padding:5px 9px;font:inherit;cursor:pointer}
+.top .ts button[aria-pressed=true]{background:var(--accent)}
+.modebadge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;border:1px solid #6b7a90;color:#cfd6df}
+.modebadge.p{border-color:#b79cf5;color:#d7c8ff}
+.body{display:grid;grid-template-columns:170px 1fr;min-height:540px}
+.side{border-right:1px solid var(--line);padding:12px 8px;background:var(--panel)}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:9px 10px;border-radius:7px;font:inherit;cursor:pointer;margin-bottom:2px}
+.side button[aria-current=page]{background:var(--chip);font-weight:700}
+.side button:hover{background:var(--chip)}
+.side .soon{color:var(--ink2);font-size:12px;padding:6px 10px}
+.main{padding:18px 22px}
+h1{font-size:1.25em;margin:0 0 4px}
+.sub{color:var(--ink2);margin-bottom:14px}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;color:var(--ink2);font-weight:600;font-size:.85em;border-bottom:1px solid var(--line);padding:6px 8px}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--chip)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.82em;background:var(--chip)}
+.pill.ok{color:var(--ok)}.pill.low{color:var(--warn);font-weight:600}.pill.busy{color:var(--accent);font-weight:600}
+.spark{display:block}
+.back{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:0;margin-bottom:8px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card .n{font-size:1.9em;font-weight:700;line-height:1.1}.card small{color:var(--ink2)}
+.tags span{display:inline-block;background:var(--chip);border-radius:6px;padding:2px 8px;margin:2px 4px 2px 0;font-size:.9em}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--chip);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.form{display:grid;grid-template-columns:170px 1fr;gap:8px 12px;align-items:center;max-width:620px;margin-bottom:14px}
+.form select,.form input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.feed{border:1px solid var(--line);border-radius:10px;margin-top:14px}
+.feed .it{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline}
+.feed .it:last-child{border:0}.feed time{color:var(--ink2);min-width:46px;font-variant-numeric:tabular-nums}
+.feed .bad{color:var(--warn)}.feed .good{color:var(--ok)}.feed .prop{color:var(--prop)}
+.scope{margin:0 0 12px;border:1px solid var(--prop);border-radius:10px;padding:8px 12px;font-size:.92em;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.scope button{background:var(--chip);color:var(--ink);border:0;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+.pairing{border:1px solid var(--prop);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:.92em}
+.empty{color:var(--ink2);padding:10px 0}
+.demo{border:1px dashed var(--ink2);border-radius:10px;padding:8px 12px;margin:10px 0;color:var(--ink2);font-size:.9em}
+details{margin-top:14px}summary{cursor:pointer;color:var(--ink2)}
+.vis{font-size:.8em;color:var(--prop);font-weight:700}
+html.embed .notice,html.embed .hide-embed,html.embed details{display:none}html.embed .wrap{padding:0}html.embed body{background:transparent}
+html.embed .body{grid-template-columns:118px 1fr}html.embed .main{padding:14px 12px;min-width:0;overflow-x:auto}html.embed table{font-size:12.5px}html.embed td,html.embed th{padding:6px 4px}html.embed .scope{flex-wrap:wrap}html.embed .side button{padding:8px 8px;font-size:13px}html.embed .form{grid-template-columns:120px 1fr}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="notice"><b>A handler's console, as a click-through prototype.</b> <span class="tag d">Data</span> responders, areas, tags, handlers, pings and missed pings come from the Rook database (29 Jun to 6 Sep 2026). <span class="tag c">Wiki</span> what the console is for (enter incidents, watch coverage, override routing, manage availability and tags) comes from the Rook Dispatch page; Aunt Dot's text-size and "tell me too" wishes come from her 3 Sep interview. <span class="tag a">Assumed</span> the layout, labels and incident feed are illustrative: we have no console screenshots. Switch <b>Console version</b> to move between <b>Today</b> (what we believe exists, never shows a score or a reason) and <b>Proposed</b> (ideas from the brief, <span class="tag p">not built</span>). You only see your own responders.</div>
+<div class="notice hyp"><b>Hypothesis, not a forecast.</b> The proposed screens assume a 90 s wait brings slow replies back as taken pings, and that a cheaper miss lets rank recover. We have no response times and Wen Li has not confirmed the score rules. Quiet responders may stay quiet: The Undertow and Farlight fell from about 12 pings a week to 0 to 1.</div>
+
+<div class="console" id="app">
+  <div class="top">
+    <span class="logo">Rook Dispatch</span><span class="modebadge" id="mb"></span><span class="grow"></span>
+    <label class="hide-embed">Console version <select id="mode" aria-label="Console version"><option value="today">Today (assumed layout)</option><option value="prop">Proposed (not built)</option></select></label>
+    <label class="hide-embed">Signed in as <select id="who" aria-label="Handler"></select></label>
+    <span class="ts" id="tsw" role="group" aria-label="Text size" hidden><button data-z="1" aria-pressed="true">A</button> <button data-z="1.2" aria-pressed="false" style="font-size:1.15em">A</button> <button data-z="1.4" aria-pressed="false" style="font-size:1.3em">A</button></span>
+  </div>
+  <div class="body">
+    <nav class="side" id="nav">
+      <button data-v="board" aria-current="page">My responders</button>
+      <button data-v="incident">Enter incident</button>
+      <div class="soon">Coverage · Overrides · Availability (not in this prototype)</div>
+    </nav>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+<details><summary>View the data as a table (weekly pings and missed pings for the signed-in handler's responders)</summary><table id="tbl"></table></details>
+</div>
+<script>
+const WEEKS=['29 Jun','6 Jul','13 Jul','20 Jul','27 Jul','3 Aug','10 Aug','17 Aug','24 Aug','31 Aug'];
+const EMB=true;if(EMB)document.documentElement.classList.add('embed');
+const R=[
+['Captain Vantage','Mr. Ambrose','Hillcrest','structural-entry, crowd-management, de-escalation',[12,13,12,11,12,12,13,15,17,18],[0,1,0,1,0,0,1,2,1,2]],
+['Cindermark','Farid Haddad','Mill District','hazmat-tolerant, structural-entry, cold-weather',[9,9,8,10,9,9,10,11,12,12],[0,0,1,0,0,0,1,1,2,1]],
+['Corporal Ashgrove','Yusuf Demir','Northfield','structural-entry, cold-weather, de-escalation, crowd-management',[10,11,10,9,10,10,10,8,7,7],[0,0,1,0,0,0,1,1,1,1]],
+['Farlight','Linda Pruitt','Uptown','cold-weather, hazmat-tolerant, de-escalation',[12,12,11,12,13,12,10,3,1,0],[0,0,1,1,0,1,4,2,1,0]],
+['Halfmoon','Simone Fischer','Westbury','aquatic, hazmat-tolerant, crowd-management',[11,10,11,12,11,11,11,9,8,8],[0,0,0,0,0,0,2,2,1,0]],
+['Ironvale','Teresa Alvarez','Riverside','structural-entry, aquatic, de-escalation',[8,8,9,8,7,8,9,10,11,12],[0,0,0,0,1,0,1,2,2,2]],
+['Meteor Mite','Kip','Eastgate','crowd-management, de-escalation, hazmat-tolerant',[11,12,10,11,12,11,10,4,2,1],[0,0,0,1,1,0,4,2,1,1]],
+['Nightwell','Marjorie Sung','Midtown','cold-weather, crowd-management, structural-entry',[15,14,15,16,15,15,16,18,20,21],[1,0,1,1,0,0,2,2,2,2]],
+['Sgt. Bulwark','Halloran','Foundry Row','structural-entry, crowd-management, hazmat-tolerant, cold-weather',[9,9,10,9,8,9,10,10,11,11],[0,0,0,0,0,0,2,1,2,2]],
+['Sgt. Falkirk','Owen Bramwell','Kingsbridge','flight, structural-entry, aquatic',[10,10,11,10,9,10,11,13,15,16],[1,1,0,0,0,0,2,2,2,2]],
+['Stormwrack','Renata Kovač','Southport','aquatic, cold-weather, crowd-management',[13,13,12,14,13,13,14,16,18,19],[0,0,0,0,0,0,3,2,2,2]],
+['The Drift','Beatrice Calloway','Greenway','de-escalation, aquatic, hazmat-tolerant',[6,6,7,6,6,6,7,7,8,8],[0,0,0,0,0,1,2,1,1,1]],
+['The Gale','Kip','Eastgate','flight, crowd-management, cold-weather',[13,12,13,14,13,13,15,17,20,21],[1,0,0,1,1,0,3,2,2,2]],
+['The Longcast','Graham Petrov','Lakeshore','aquatic, cold-weather, de-escalation',[7,7,8,7,7,7,8,8,9,9],[0,1,0,0,0,0,1,1,2,1]],
+['The Undertow','Desmond Okafor','Harborside','aquatic, hazmat-tolerant, structural-entry',[12,11,12,13,12,12,11,4,1,1],[0,0,1,0,0,0,5,2,1,1]],
+['Vesper','Aunt Dot','Old Town','flight, de-escalation, hazmat-tolerant',[14,13,15,14,13,14,12,5,2,1],[0,1,1,0,1,0,4,3,1,1]]
+].map(r=>({name:r[0],handler:r[1],area:r[2],tags:r[3].split(', '),n:r[4],m:r[5]}));
+const INC={'hazmat-tolerant':'Hazmat leak','structural-entry':'Structural collapse','aquatic':'Water rescue','flight':'High-rise rescue','cold-weather':'Exposure rescue','crowd-management':'Crowd incident','de-escalation':'Standoff'};
+const handlers=[...new Set(R.map(r=>r.handler))].sort((a,b)=>a==='Aunt Dot'?-1:b==='Aunt Dot'?1:a.localeCompare(b));
+const $=id=>document.getElementById(id);
+let who='Aunt Dot',view='board',sel=null,mode='today',hideMiss=false,demo90=false,sim={on:false,log:[]},raf=0,reply=75,tag='';
+$('who').innerHTML=handlers.map(h=>`<option ${h===who?'selected':''}>${h}</option>`).join('');
+const prop=()=>mode==='prop';
+const mine=()=>R.filter(r=>r.handler===who);
+const avg6=r=>r.n.slice(0,6).reduce((a,b)=>a+b,0)/6;
+const state=r=>{const a=avg6(r),n=r.n[9];return n<a*.5?'quiet':n>a*1.3?'busy':'steady';};
+const showMiss=()=>prop()&&!hideMiss;
+const wait=()=>prop()?90:(demo90?90:60);
+function spark(r,w=120,h=28){const mx=Math.max(...r.n,1),x=i=>2+i*(w-4)/9,y=v=>h-2-(v/mx)*(h-4);
+  const pts=r.n.map((v,i)=>x(i)+','+y(v)).join(' ');
+  const c=prop()&&state(r)==='quiet'?'var(--warn)':'var(--accent)';
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.8"/><circle cx="${x(9)}" cy="${y(r.n[9])}" r="2.6" fill="${c}"/></svg>`;}
+function statusCell(r){if(!prop())return '<span class="pill ok">Available</span>';const s=state(r);
+  return s==='quiet'?'<span class="pill low">Quiet <span class="vis">proposed</span></span>':s==='busy'?'<span class="pill busy">Busier than usual <span class="vis">proposed</span></span>':'<span class="pill ok">Available</span>';}
+function bars(r){const w=520,h=170,mx=Math.max(...r.n,16),bw=28,x=i=>30+i*(w-50)/10,y=v=>h-24-(v/mx)*(h-44);
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Pings a week for ${r.name}">`;
+  r.n.forEach((v,i)=>{s+=`<rect x="${x(i)}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="3" fill="${i<6?'var(--accent)':'var(--warn)'}"><title>${WEEKS[i]}: ${v} pings${showMiss()?', '+r.m[i]+' missed':''}</title></rect><text x="${x(i)+bw/2}" y="${y(v)-4}" font-size="11" text-anchor="middle" fill="var(--ink)">${v}</text><text x="${x(i)+bw/2}" y="${h-8}" font-size="9" text-anchor="middle" fill="var(--ink2)">${WEEKS[i]}</text>`;
+    if(showMiss()&&r.m[i]>0){const mh=(y(0)-y(v))*r.m[i]/Math.max(v,1);s+=`<rect x="${x(i)}" y="${y(0)-mh}" width="${bw}" height="${mh}" rx="3" fill="var(--ink)" opacity=".55"/>`;}});
+  return s+'</svg>';}
+function scope(){return prop()?`<div class="scope"><span><span class="tag p">Proposed</span> <b>Missed pings. Your responders only.</b> Not shown to other handlers. Counts, not a score: for understanding the wait, not for performance reviews. The responder sees the same counts on their phone.</span><button id="hide">${hideMiss?'Show':'Hide'}</button></div>`:'';}
+function board(){const rs=mine();
+  const q=rs.find(r=>state(r)==='quiet'),b=rs.find(r=>state(r)==='busy');
+  const pair=prop()&&q&&b&&q.area===b.area?`<div class="pairing"><span class="tag p">Proposed</span> <b>${q.name}</b> (quiet) and <b>${b.name}</b> (busier than usual) are both in ${q.area}. Hypothesis: the work ${q.name} stopped getting is landing on ${b.name}.</div>`:'';
+  const head=`<th>Responder</th><th>Area</th><th>Status${prop()?' <span class="vis">proposed</span>':''}</th><th>Pings a week, last 10 weeks</th><th>This week${prop()?' (typical) <span class="vis">proposed</span>':''}</th>${showMiss()?'<th>Missed, last 4 wks <span class="vis">proposed</span></th>':''}`;
+  return `<h1>My responders</h1><div class="sub">${who} · ${rs.length} responder${rs.length>1?'s':''} · click a row for detail</div>${scope()}${pair}
+  <table><thead><tr>${head}</tr></thead><tbody>`+
+  rs.map(r=>`<tr class="click" data-r="${r.name}"><td><b>${r.name}</b></td><td>${r.area}</td><td>${statusCell(r)}</td><td>${spark(r)}</td><td><b>${r.n[9]}</b>${prop()?` <span style="color:var(--ink2)">(~${Math.round(avg6(r))})</span>`:''}</td>${showMiss()?`<td>${r.m.slice(6).reduce((a,b)=>a+b,0)}</td>`:''}</tr>`).join('')+`</tbody></table>
+  ${!prop()&&rs.some(r=>r.n[9]<avg6(r)*.5)?'<div class="empty">A quiet responder looks available on this screen. The console does not say why pings have slowed.</div>':''}
+  ${prop()&&rs.some(r=>state(r)==='busy')&&!pair?'<div class="empty"><span class="tag p">Proposed</span> Busier than usual: a responder can be carrying work others lost. Check their misses before assuming they are fine.</div>':''}`;}
+function detail(r){const b=avg6(r),s=state(r);
+  return `<button class="back" id="bk">← My responders</button><h1>${r.name}</h1><div class="sub">${r.area} · handler ${r.handler}</div>${scope()}
+  <div class="cards"><div class="card"><small>Pings this week (31 Aug)</small><div class="n">${r.n[9]}</div></div><div class="card"><small>Typical week before 4.2</small><div class="n">${Math.round(b)}</div></div><div class="card"><small>Status${prop()?' (proposed)':''}</small><div class="n" style="font-size:1.3em;padding-top:6px">${statusCell(r)}</div></div></div>
+  ${prop()&&r.n[9]<=1?`<div class="pairing"><span class="tag p">Proposed</span> Pings have nearly stopped: ${r.n[9]} this week against about ${Math.round(b)} in a typical week before 4.2. They are still marked available.</div>`:''}
+  <b>Pings a week</b>${bars(r)}
+  <div style="color:var(--ink2);font-size:.9em;margin-bottom:10px">Blue: 29 Jun to 3 Aug (before 4.2). Orange: from 10 Aug (4.2 shipped 12 Aug).${showMiss()?' Dark overlay: missed pings (real data).':''}</div>
+  <b>Capability tags</b><div class="tags">${r.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+  <div style="margin-top:10px"><b>Availability window</b> <span class="tag a">Assumed</span> <span style="color:var(--ink2)">Evenings and nights, every day (illustrative)</span></div>
+  ${showMiss()?`<div class="pairing"><b>${r.name}</b> had ${r.m.slice(0,6).reduce((a,b)=>a+b,0)} missed pings in the six weeks before 4.2 and ${r.m.slice(6).reduce((a,b)=>a+b,0)} in the four weeks from 10 Aug. Today a missed ping lowers a responder's rank, and the score does not recover on its own (code). Nobody sees that score.</div>`:''}`;}
+function incident(){const rs=mine(),first=rs[0];
+  const opts=first.tags.map(t=>INC[t]+', '+first.area);
+  if(!tag||!opts.includes(tag))tag=opts[0];
+  return `<h1>Enter incident</h1><div class="sub">Dispatch finds the best-ranked available responder with the right tags and pings their phone. <span class="tag a">Illustrative</span></div>
+  <div class="form"><label>Incident</label><select id="inc">${opts.map(o=>`<option ${o===tag?'selected':''}>${o}</option>`).join('')}</select>
+  <label>Ping wait</label><span><b>${wait()} s</b> · ${prop()?'proposed: shown to the responder with every ping':'set by Release 4.2. Handlers cannot change it.'}</span>
+  ${EMB?'':`<label>First responder replies after</label><span><input type="range" id="rp" min="10" max="120" value="${reply}"> <b id="rpv">${reply} s</b> <span class="tag a">Assumed</span></span>`}</div>
+  ${prop()?'':`<div class="demo"><b>Demo control, not part of the console:</b> <label><input type="checkbox" id="d90" ${demo90?'checked':''}> show the pre-4.2 90 s wait for comparison</label></div>`}
+  <button class="btn" id="go" ${sim.on?'disabled':''}>Send callout</button> <button class="btn sec" id="rs">Reset</button>
+  <div class="feed">${sim.log.length?sim.log.map(l=>`<div class="it"><time>${l.t}</time><span class="${l.c||''}">${l.m}</span></div>`).join(''):'<div class="it" style="color:var(--ink2)">No callout sent yet.</div>'}</div>
+  <div class="empty">${sim.done&&sim.missed?(prop()?'':'The console shows a missed ping and a second responder pinged. It does not show that the first responder\'s rank has just dropped.'):''}</div>`;}
+function nextName(){const first=mine()[0];const need=Object.keys(INC).find(k=>tag.startsWith(INC[k]))||first.tags[0];const o=R.find(r=>r.name!==first.name&&r.area===first.area&&r.tags.includes(need));return o?o.name:'the next responder in the order';}
+function runLinked(){const first=mine()[0];sim={on:true,log:[{t:'0:00',m:'Callout received: '+tag+'. Pinging '+first.name+'. Watch the phone on the right.'}],done:false,missed:false};render();parent.postMessage({type:'ping',title:tag},'*');}
+function sendNow(){view='incident';sim={on:false,log:[]};render();runLinked();}
+function onOutcome(d){const first=mine()[0],next=nextName(),cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  sim.log.length=1;
+  if(d.outcome==='taken')sim.log.push({t:fmt(d.t),m:first.name+' took the callout.',c:'good'});
+  else if(d.outcome==='turned'){sim.log.push({t:fmt(d.t),m:first.name+' turned the callout down. Moved to '+next+'.',c:'bad'});sim.log.push({t:fmt(d.t+8),m:cap(next)+' took the callout.',c:'good'});}
+  else if(d.outcome==='offduty'){sim.log.push({t:'0:00',m:first.name+' is Off duty. Moved to '+next+'.',c:'bad'});}
+  else{sim.log.push({t:fmt(d.wait),m:first.name+' did not answer in '+d.wait+' s. Moved to '+next+'.',c:'bad'});sim.log.push({t:fmt(d.wait+8),m:cap(next)+' took the callout.',c:'good'});sim.missed=true;
+    if(prop())sim.log.push({t:'',m:'Proposed (hypothesis): '+first.name+'\'s place drops less than today and recovers over time.',c:'prop'});}
+  sim.on=false;sim.done=true;render();}
+function runSim(){if(EMB)return runLinked();cancelAnimationFrame(raf);const rs=mine(),first=rs[0];
+  const need=Object.keys(INC).find(k=>tag.startsWith(INC[k]))||first.tags[0];
+  const other=R.find(r=>r.name!==first.name&&r.area===first.area&&r.tags.includes(need));
+  const next=other?other.name:'the next responder in the order';
+  const w=wait(),end=Math.min(reply,w),t0=performance.now();
+  sim={on:true,log:[{t:'0:00',m:'Callout received: '+tag+'. Pinging '+first.name+'…'}],done:false,missed:false};render();
+  const tick=now=>{const t=Math.min((now-t0)/1000*14,end);
+    if(t<end){sim.log[1]={t:fmt(t),m:'Waiting for '+first.name+'…'};render();raf=requestAnimationFrame(tick);return;}
+    sim.log.length=1;
+    if(reply<=w){sim.log.push({t:fmt(reply),m:first.name+' took the callout.',c:'good'});sim.missed=false;}
+    else{sim.log.push({t:fmt(w),m:first.name+' did not answer in '+w+' s. Moved to '+next+'.',c:'bad'});sim.log.push({t:fmt(w+8),m:next.charAt(0).toUpperCase()+next.slice(1)+' took the callout.',c:'good'});sim.missed=true;
+      if(prop())sim.log.push({t:'',m:'Proposed (hypothesis): '+first.name+'\'s place drops less than today and recovers over time.',c:'prop'});}
+    sim.on=false;sim.done=true;render();};
+  raf=requestAnimationFrame(tick);}
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function render(){
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view||(view==='detail'&&b.dataset.v==='board')?'page':'false'));
+  $('mb').className='modebadge'+(prop()?' p':'');$('mb').textContent=prop()?'PROPOSED · not built':'Today · layout assumed';
+  $('tsw').hidden=!prop();
+  const m=$('main');
+  m.innerHTML=view==='board'?board():view==='detail'?detail(R.find(r=>r.name===sel)):incident();
+  const rs=mine();
+  $('tbl').innerHTML='<tr><th>Responder</th><th>Row</th>'+WEEKS.map(w=>'<th>'+w+'</th>').join('')+'</tr>'+rs.map(r=>'<tr><td>'+r.name+'</td><td>pings</td>'+r.n.map(v=>'<td>'+v+'</td>').join('')+'</tr><tr><td></td><td>missed</td>'+r.m.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+  bind();}
+function bind(){
+  document.querySelectorAll('tr.click').forEach(t=>t.onclick=()=>{sel=t.dataset.r;view='detail';render();});
+  const bk=$('bk');if(bk)bk.onclick=()=>{view='board';render();};
+  const h=$('hide');if(h)h.onclick=()=>{hideMiss=!hideMiss;render();};
+  const rp=$('rp');if(rp)rp.oninput=()=>{reply=+rp.value;$('rpv').textContent=reply+' s';};
+  const ic=$('inc');if(ic)ic.onchange=()=>{tag=ic.value;};
+  const d=$('d90');if(d)d.onchange=()=>{demo90=d.checked;render();};
+  const go=$('go');if(go)go.onclick=runSim;
+  const rs=$('rs');if(rs)rs.onclick=()=>{cancelAnimationFrame(raf);sim={on:false,log:[]};render();};}
+addEventListener('message',e=>{const d=e.data||{};
+ if(d.type==='mode'){mode=d.mode;sim={on:false,log:[]};render();}
+ if(d.type==='who'&&handlers.includes(d.who)){who=d.who;view='board';tag='';sim={on:false,log:[]};render();}
+ if(d.type==='send')sendNow();
+ if(d.type==='outcome')onOutcome(d);});
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;sim={on:false,log:[]};render();};
+$('who').onchange=e=>{who=e.target.value;view='board';tag='';sim={on:false,log:[]};render();};
+$('mode').onchange=e=>{mode=e.target.value;sim={on:false,log:[]};render();};
+document.querySelectorAll('.ts button').forEach(b=>b.onclick=()=>{$('main').style.zoom=b.dataset.z;document.querySelectorAll('.ts button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+render();
+<\/script>
+</body>
+</html>
+</script>
+<script type="text/plain" id="src-ph"><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rook Dispatch phone app: a responder's view (prototype)</title>
+<style>
+:root{--bg:#e9ecf0;--panel:#fff;--ink:#16191d;--ink2:#5b636d;--line:#dfe3e8;--accent:#2a7de1;--warn:#d4501a;--ok:#0a8a5f;--chip:#eef2f7;--screen:#f6f7f9;--prop:#6b46c1}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--panel:#171a1f;--ink:#e8ebef;--ink2:#9aa3ad;--line:#2a2f36;--accent:#5aa2f5;--warn:#f0784a;--ok:#3cc796;--chip:#222730;--screen:#101317;--prop:#b79cf5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:5px;padding:0 5px;font-size:11px;margin:0 2px;font-weight:600}
+.tag.d{color:var(--ok)}.tag.c{color:var(--accent)}.tag.a{color:var(--warn)}.tag.p{color:var(--prop)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--ink2)}
+.card b{color:var(--ink)}h1{font-size:1.2em;margin:0 0 8px}
+.ctl label.h2{display:block;margin:8px 0 2px;color:var(--ink);font-weight:600}
+.ctl .row{display:flex;gap:14px;flex-wrap:wrap}.ctl input[type=radio]{margin-right:4px}.ctl select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+button.d{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;margin:8px 6px 0 0}
+button.d.s{background:var(--chip);color:var(--ink)}
+.hyp{border-color:var(--prop)}
+.phone{width:340px;height:700px;background:#0b0b0d;border-radius:44px;padding:12px;box-shadow:0 14px 40px #0004;position:sticky;top:16px;margin:0 auto}
+.screen{width:100%;height:100%;background:var(--screen);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative;color:var(--ink)}
+.status{display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:12px;font-weight:600}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:90px;height:22px;background:#0b0b0d;border-radius:12px}
+.mode{margin:2px 18px 0;text-align:center;font-size:11px;font-weight:700;border:1px solid var(--ink2);color:var(--ink2);border-radius:6px;padding:1px 6px}
+.mode.p{border-color:var(--prop);color:var(--prop)}
+.view{flex:1;overflow:auto;padding:12px 18px 10px;display:flex;flex-direction:column}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--panel)}
+.tabs button{flex:1;background:none;border:0;padding:10px 2px 14px;font:inherit;font-size:11.5px;color:var(--ink2);cursor:pointer}
+.tabs button[aria-current=page]{color:var(--accent);font-weight:700}
+.h{font-size:20px;font-weight:700;margin:6px 0 2px}.sm{color:var(--ink2);font-size:12.5px}
+.sw{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.tog{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;border:0;cursor:pointer}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}
+.tog[aria-checked=true]{background:var(--ok)}.tog[aria-checked=true]::after{left:23px}
+.big{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.big.p{border-color:var(--prop)}
+.big .n{font-size:34px;font-weight:700;line-height:1.1}
+.ping{background:var(--warn);color:#fff;margin:-12px -18px 0;padding:20px 18px 16px;border-radius:0 0 26px 26px}
+.ping .h{color:#fff}.ping .sm{color:#ffe9df}
+.ring{width:140px;height:140px;margin:12px auto 4px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:36px;font-weight:700;color:#fff}
+.ring .t small{font-size:11px;font-weight:400}
+.acts{display:flex;gap:10px;margin-top:16px}
+.acts button{flex:1;border:0;border-radius:14px;padding:16px 0;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.take{background:var(--ok);color:#fff}.turn{background:var(--chip);color:var(--ink)}
+.res{text-align:center;margin-top:28px}.res .ic{font-size:44px}.res .h{font-size:22px}
+.okc{color:var(--ok)}.badc{color:var(--warn)}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.back{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;margin-top:16px;cursor:pointer}
+.tags span{display:inline-block;background:var(--chip);border-radius:6px;padding:2px 8px;margin:2px 4px 2px 0;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+details{margin-top:12px}summary{cursor:pointer;color:var(--ink2)}
+html.embed .wrap{grid-template-columns:1fr;padding:0;display:block}html.embed .wrap>div:first-child{display:none}html.embed .phone{position:static}html.embed body{background:transparent}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div>
+  <h1>Rook Dispatch phone app: a responder's view</h1>
+  <div class="card"><b>What is real and what is not.</b> <span class="tag d">Data</span> the three responders' weekly pings and missed pings, areas, handlers and tags come from the database. <span class="tag c">Wiki</span> a responder receives pings, takes them or turns them down, and sets availability. <span class="tag c">Code</span> a missed ping and a refusal cost the same 0.12 of rank, an accepted ping adds 0.08, and nothing in the app shows this. <span class="tag a">Assumed</span> every screen, label and colour: we have no app screenshots and no response times. Incident text is made up. <span class="tag p">Proposed</span> anything on a purple label is an idea from the brief, not built.</div>
+  <div class="card hyp"><b>Hypothesis, not a forecast.</b> The proposed screens assume a longer wait turns slow replies back into taken pings and that a cheaper miss lets rank recover. We have no response times and Wen Li has not confirmed the score rules. Quiet responders may stay quiet: Farlight went from about 12 pings a week to 0.</div>
+  <div class="card ctl"><b>Demo controls</b> (not part of the app)
+    <label class="h2">Who is holding the phone</label><select id="who"></select>
+    <label class="h2">Which version</label><div class="row"><label><input type="radio" name="mode" value="today" checked>Today's app (assumed layout)</label><label><input type="radio" name="mode" value="prop">Proposed way back (not built)</label></div>
+    <label class="h2">Release the phone is on (Today's app)</label><div class="row"><label><input type="radio" name="rel" value="4.0">4.0 (7 Apr)</label><label><input type="radio" name="rel" value="4.1">4.1 (16 Jun)</label><label><input type="radio" name="rel" value="4.2" checked>4.2 (12 Aug)</label></div>
+    <div id="relnote" class="sm" style="margin-top:6px"></div>
+    <label class="h2">Clock speed</label><div class="row"><label><input type="radio" name="sp" value="1">Real time</label><label><input type="radio" name="sp" value="8" checked>8× faster</label></div>
+    <label class="h2">Phone text size</label><div class="row"><label><input type="radio" name="ts" value="1" checked>Normal</label><label><input type="radio" name="ts" value="1.2">Larger</label><label><input type="radio" name="ts" value="1.4">Largest</label></div>
+    <button class="d" id="send">Send a ping to this phone</button><button class="d s" id="reset">Reset</button>
+    <p class="sm" id="dnote" style="margin-top:10px">Try it: on Today's app 4.1 send a ping and answer at about 75 s: you get it. On 4.2 the same reply is gone at 60 s. Then switch to the proposed version and compare.</p>
+  </div>
+  <details><summary>View the selected responder's weekly pings as a table</summary><table id="tbl"></table></details>
+</div>
+
+<div class="phone" aria-label="Phone mock-up"><div class="screen"><div class="notch"></div>
+  <div class="status"><span>9:41</span><span>Rook ▮▮▮</span></div>
+  <div class="mode" id="modechip"></div>
+  <div class="view" id="view"></div>
+  <div class="tabs" id="tabs"><button data-t="home" aria-current="page">Home</button><button data-t="week">This week</button><button data-t="chg">What changed</button><button data-t="me">Profile</button></div>
+</div></div>
+</div>
+<script>
+const WEEKS=['29 Jun','6 Jul','13 Jul','20 Jul','27 Jul','3 Aug','10 Aug','17 Aug','24 Aug','31 Aug'];
+const P={
+ Vesper:{h:'Aunt Dot',area:'Old Town',tags:['flight','de-escalation','hazmat-tolerant'],n:[14,13,15,14,13,14,12,5,2,1],m:[0,1,1,0,1,0,4,3,1,1],inc:['Hazmat leak','Water main collapse','Structural fire'],need:'hazmat-tolerant'},
+ Farlight:{h:'Linda Pruitt',area:'Uptown',tags:['cold-weather','hazmat-tolerant','de-escalation'],n:[12,12,11,12,13,12,10,3,1,0],m:[0,0,1,1,0,1,4,2,1,0],inc:['Hazmat leak','Gas smell','Chemical spill'],need:'hazmat-tolerant'},
+ 'The Gale':{h:'Kip',area:'Eastgate',tags:['flight','crowd-management','cold-weather'],n:[13,12,13,14,13,13,15,17,20,21],m:[1,0,0,1,1,0,3,2,2,2],inc:['Crowd crush','Rooftop rescue','Cold exposure'],need:'crowd-management'}};
+P['Meteor Mite']={h:'Kip',area:'Eastgate',tags:['crowd-management','de-escalation','hazmat-tolerant'],n:[11,12,10,11,12,11,10,4,2,1],m:[0,0,0,1,1,0,4,2,1,1],inc:['Crowd crush','Hazmat leak','Standoff'],need:'hazmat-tolerant'};
+const EMB=true;if(EMB)document.documentElement.classList.add('embed');let ext='',auto=0;
+const REL={'4.0':{d:'7 Apr',wait:90,items:[['Console navigation (handlers)',0],['Profile redesign',1],['Routing override audit log (handlers)',0]]},
+'4.1':{d:'16 Jun',wait:90,items:[['Proximity uses travel time, not straight-line distance',0],['Bulk callout (handlers)',0],['Push reliability',1]]},
+'4.2':{d:'12 Aug',wait:60,items:[['Ranking weights: proximity 0.45 to 0.60, recent acceptance 0.40 to 0.25',0],['Ping wait 90 s to 60 s',1],['Console filters persist (handlers)',0],['Three defect fixes (duplicate push, tag order, coverage report time zone)',0]]}};
+const $=id=>document.getElementById(id);
+let who='Vesper',mode='today',rel='4.2',tab='home',avail=true,screen='home',speed=8,t=0,raf=0,t0=0,taken=0,missed=0,turned=0,inc=0;
+const me=()=>P[who];
+const curWait=()=>mode==='prop'?90:REL[rel].wait;
+const avg6=r=>r.n.slice(0,6).reduce((a,b)=>a+b,0)/6;
+const state=r=>{const a=avg6(r),n=r.n[9];return n<a*.5?'quiet':n>a*1.3?'busy':'steady';};
+const fmt=s=>Math.max(0,Math.ceil(s));
+const incTitle=()=>ext||(me().inc[inc%3]+', '+me().area);
+function ring(frac){const r=58,c=2*Math.PI*r;return `<svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="${r}" stroke="#ffffff55" stroke-width="10" fill="none"/><circle cx="70" cy="70" r="${r}" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-frac)}"/></svg>`;}
+function chart(r){const w=290,h=130,mx=Math.max(...r.n,16),x=i=>18+i*(w-36)/9,y=v=>h-18-(v/mx)*(h-34);let s=`<svg viewBox="0 0 ${w} ${h+10}" width="100%" role="img" aria-label="Pings a week">`;
+ r.n.forEach((v,i)=>s+=`<rect x="${x(i)-10}" y="${y(v)}" width="20" height="${y(0)-y(v)}" rx="3" fill="${i<6?'var(--accent)':'var(--warn)'}"><title>${WEEKS[i]}: ${v} pings, ${r.m[i]} missed</title></rect><text x="${x(i)}" y="${y(v)-3}" font-size="9" text-anchor="middle" fill="var(--ink)">${v}</text>`);
+ s+=`<line x1="${x(6)-14}" x2="${x(6)-14}" y1="4" y2="${h-18}" stroke="var(--ink2)" stroke-dasharray="3 2"/><text x="${x(6)-12}" y="12" font-size="9" fill="var(--ink2)">4.2 ships 12 Aug</text>`;
+ return s+`<text x="18" y="${h+6}" font-size="9" fill="var(--ink2)">${WEEKS[0]}</text><text x="${w-18}" y="${h+6}" font-size="9" text-anchor="end" fill="var(--ink2)">${WEEKS[9]}</text></svg>`;}
+function render(){
+  const r=me(),w=curWait(),pm=mode==='prop';
+  $('modechip').className='mode'+(pm?' p':'');
+  $('modechip').textContent=pm?'PROPOSED · not built · hypothesis':'Today\'s app · layout assumed';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));
+  const v=$('view');$('tabs').style.display=screen==='ping'?'none':'flex';
+  if(screen==='ping'){const left=w-t;
+    v.innerHTML=`<div class="ping"><div class="sm">New callout · ${r.area}</div><div class="h">${incTitle()}</div><div class="sm">Needs: ${r.need}</div>
+     <div class="ring">${ring(Math.max(0,left/w))}<div class="t">${fmt(left)}<small>seconds left</small></div></div><div class="sm" style="text-align:center;color:#fff;font-weight:600">${pm?'You have 90 s to answer (proposed: always shown)':'Wait for this callout: '+w+' s'}</div></div>
+     <div class="acts"><button class="turn" id="turn">Turn down</button><button class="take" id="take">Take it</button></div>
+     <p class="sm" style="text-align:center;margin-top:12px">If you don't answer in time, it goes to the next responder.</p>`;}
+  else if(screen==='taken'){v.innerHTML=`<div class="res"><div class="ic okc">✓</div><div class="h">You're on this callout</div><p class="sm">${incTitle()}</p></div><div class="big"><div class="kv"><span>Handler</span><b>${r.h}</b></div><div class="kv"><span>You answered after</span><b>${Math.round(t)} s</b></div><div class="kv" style="border:0"><span>Wait was</span><b>${w} s</b></div></div><button class="back" id="home">Back to home</button>`;}
+  else if(screen==='missed'){v.innerHTML=`<div class="res"><div class="ic badc">⏱</div><div class="h">Callout no longer available</div><p class="sm">It went to another responder.</p></div>`+
+    (pm?`<div class="big p"><span class="tag p">Proposed</span><p style="margin:6px 0 0">A missed ping costs less than turning one down, and your place recovers over time, even when you aren't pinged.</p><p class="sm" style="margin:6px 0 0">Hypothesis: it may not bring a quiet responder back by itself.</p></div>`
+      :`<div class="big"><span class="tag c">Code</span><p style="margin:6px 0 0">A missed ping lowers your place for later callouts, by the same amount as turning one down. The app does not tell you this.</p></div>`)+`<button class="back" id="home">Back to home</button>`;}
+  else if(screen==='turned'){v.innerHTML=`<div class="res"><div class="ic">👍</div><div class="h">Passed on</div><p class="sm">The callout moves to the next responder.</p></div>`+
+    (pm?`<div class="big p"><span class="tag p">Proposed</span><p style="margin:6px 0 0">A refusal costs a little more than a missed ping, and your place recovers over time.</p></div>`
+      :`<div class="big"><span class="tag c">Code</span><p style="margin:6px 0 0">Turning a ping down lowers your place for later callouts, by the same amount as missing one. The app does not tell you this.</p></div>`)+`<button class="back" id="home">Back to home</button>`;}
+  else if(tab==='home'){const st=state(r);
+    const cmp=st==='quiet'?'Quieter than usual':st==='busy'?'Busier than usual':'About usual';
+    v.innerHTML=`<div class="h">Hi, ${who}</div><div class="sm">${r.area} · ${r.tags.join(', ')}</div>
+   <div class="sw"><div><b>${avail?'Available':'Off duty'}</b><div class="sm">${avail?'Pings can reach you':'No pings will come'}</div></div><button class="tog" id="tog" role="switch" aria-checked="${avail}" aria-label="Available"></button></div>
+   <div class="big"><div class="sm">Pings this week</div><div class="n">${r.n[9]}</div><div class="sm">${cmp}. A typical week before August: ${Math.round(avg6(r))}.${r.n[9]<=1?' You are still available. Nothing in the app says why pings have slowed.':''}</div></div>
+   <div class="big"><div class="sm">This session</div><div class="kv"><span>Taken</span><b>${taken}</b></div><div class="kv"><span>Turned down</span><b>${turned}</b></div><div class="kv" style="border:0"><span>Missed</span><b>${missed}</b></div></div>`;}
+  else if(tab==='week'){const mt=r.m.slice(6).reduce((a,b)=>a+b,0),mb=r.m.slice(0,6).reduce((a,b)=>a+b,0);
+    v.innerHTML=`<div class="h">Your pings a week</div><div class="sm">Real data for ${who}. Blue is before Release 4.2, orange is from 10 Aug.</div><div class="big">${chart(r)}<div class="sm" style="margin-top:6px">Missed pings by week: ${r.m.join(', ')}</div></div>
+    <div class="big"><div class="sm">What the app can say</div><p style="margin:6px 0 0">${mb} missed in the six weeks before 4.2 and ${mt} in the four weeks from 10 Aug. Your handler, ${r.h}, sees these same counts for their own responders only. They are counts, not a score.</p><p class="sm" style="margin:6px 0 0"><span class="tag p">Proposed</span> showing missed counts here. Today the app shows no reason on any screen. <span class="tag a">Gap</span></p></div>`+
+    (pm?`<div class="big p"><span class="tag p">Proposed</span><div style="margin-top:6px"><b>Best case</b> (hypothesis): slow replies come back as taken pings and a recovering place lifts pings toward the old 12 to 15 a week.</div><div style="margin-top:6px"><b>Still-quiet case</b> (also possible): pings stay at 0 to 2 a week, as Farlight and The Undertow did. We don't know which.</div></div>`:'');}
+  else if(tab==='chg'){const keys=['4.0','4.1','4.2'];v.innerHTML=`<div class="h">What changed</div><div class="sm">From the release notes and changelog. A dot marks what a responder can notice on the phone (our reading).</div>`+keys.filter(k=>k<=rel).reverse().map(k=>`<div class="big" style="padding:10px 14px"><b>${k}</b> <span class="sm">· ${REL[k].d}${k===rel?' · this phone':''}</span>${REL[k].items.map(i=>`<div class="kv" style="font-size:13px"><span>${i[1]?'● ':'○ '}${i[0]}</span></div>`).join('')}<div class="sm" style="margin-top:6px">Ping wait: ${REL[k].wait} s</div></div>`).join('')+`<p class="sm">The 4.2 notes name the cut from 90 to 60 s, but the app does not show the wait before a ping arrives. <span class="tag a">Gap</span></p>`;}
+  else {v.innerHTML=`<div class="h">Profile</div><div class="sm">Cover name only. Rook never stores a responder's legal identity.</div><div class="big"><div class="kv"><span>Cover name</span><b>${who}</b></div><div class="kv"><span>Area</span><b>${r.area}</b></div><div class="kv" style="border:0"><span>Handler</span><b>${r.h}</b></div></div><div class="big"><div class="sm">Capability tags</div><div class="tags">${r.tags.map(x=>`<span>${x}</span>`).join('')}</div></div>`;}
+  const g=id=>$(id);
+  if(g('tog'))g('tog').onclick=()=>{avail=!avail;render();};
+  if(g('take'))g('take').onclick=()=>finish('taken');
+  if(g('turn'))g('turn').onclick=()=>finish('turned');
+  if(g('home'))g('home').onclick=()=>{screen='home';tab='home';render();};
+  $('tbl').innerHTML='<tr><th>Week</th><th>Pings</th><th>Missed</th></tr>'+WEEKS.map((w2,i)=>`<tr><td>${w2}</td><td>${r.n[i]}</td><td>${r.m[i]}</td></tr>`).join('');
+}
+function finish(r){clearTimeout(raf);if(r==='taken')taken++;else if(r==='turned')turned++;else missed++;screen=r;render();if(parent!==window)parent.postMessage({type:'outcome',outcome:r,t:Math.round(t),wait:curWait(),who},'*');}
+function send(){if(!avail){if(parent!==window)parent.postMessage({type:'outcome',outcome:'offduty',who},'*');$('dnote').textContent='The phone is Off duty, so no ping was sent. Switch Available on in the app first.';return;}
+  clearTimeout(raf);inc++;screen='ping';t=0;t0=performance.now();render();
+  const w=curWait();
+  const tick=now=>{t=(now-t0)/1000*speed;if(auto&&t>=auto&&auto<=w){t=auto;finish('taken');return;}if(t>=w){finish('missed');return;}
+    const left=w-t,el=document.querySelector('.ring .t');if(el){el.innerHTML=fmt(left)+'<small>seconds left</small>';document.querySelector('.ring svg').outerHTML=ring(left/w);}
+    raf=setTimeout(()=>tick(performance.now()),50);};raf=setTimeout(()=>tick(performance.now()),50);}
+function setRel(x){rel=x;$('relnote').innerHTML=(mode==='prop'?'Ignored in the proposed version (wait 90 s). ':'')+'Ping wait on this release: <b>'+REL[x].wait+' s</b>. '+REL[x].items.map(i=>i[0]).join('; ')+'.';render();}
+$('who').innerHTML=Object.keys(P).map(k=>`<option>${k}</option>`).join('');
+$('who').onchange=e=>{who=e.target.value;taken=missed=turned=0;screen='home';tab='home';render();};
+document.querySelectorAll('input[name=mode]').forEach(i=>i.onchange=()=>{mode=i.value;clearTimeout(raf);screen='home';setRel(rel);});
+document.querySelectorAll('input[name=rel]').forEach(i=>i.onchange=()=>setRel(i.value));
+document.querySelectorAll('input[name=sp]').forEach(i=>i.onchange=()=>speed=+i.value);
+document.querySelectorAll('input[name=ts]').forEach(i=>i.onchange=()=>{$('view').style.zoom=i.value;});
+$('send').onclick=send;
+$('reset').onclick=()=>{clearTimeout(raf);taken=missed=turned=0;screen='home';tab='home';avail=true;$('dnote').textContent='Reset.';render();};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;screen='home';render();}};
+addEventListener('message',e=>{const d=e.data||{};
+ if(d.type==='mode'){mode=d.mode;screen='home';clearTimeout(raf);setRel(rel);}
+ if(d.type==='who'&&P[d.who]){who=d.who;ext='';screen='home';tab=EMB?'week':'home';taken=missed=turned=0;clearTimeout(raf);render();}
+ if(d.type==='ping'){ext=d.title||'';auto=+d.autoReply||0;if(d.speed)speed=d.speed;send();}});
+if(EMB)tab='week';
+setRel('4.2');
+<\/script>
+</body>
+</html>
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const RESP={'Aunt Dot':'Vesper','Linda Pruitt':'Farlight','Kip':'Meteor Mite'};
+const rows=[0,1].map(i=>({mode:i?'prop':'today',con:$('c'+i),ph:$('p'+i)}));
+const post=(f,m)=>{try{f.contentWindow.postMessage(m,'*');}catch(e){}};
+function state(){rows.forEach(r=>{post(r.con,{type:'mode',mode:r.mode});post(r.ph,{type:'mode',mode:r.mode});post(r.con,{type:'who',who:$('who').value});post(r.ph,{type:'who',who:RESP[$('who').value]});});}
+rows.forEach(r=>{r.con.addEventListener('load',state);r.ph.addEventListener('load',state);});
+const un=id=>$(id).textContent.replace(/<\\\/script/g,'</script');
+function load(){rows.forEach(r=>{r.con.srcdoc=un('src-con');r.ph.srcdoc=un('src-ph');});}
+load();
+const WK=['29 Jun','6 Jul','13 Jul','20 Jul','27 Jul','3 Aug','10 Aug','17 Aug','24 Aug','31 Aug'];
+const DATA={'Vesper':{h:'Aunt Dot',area:'Old Town',n:[14,13,15,14,13,14,12,5,2,1],m:[0,1,1,0,1,0,4,3,1,1]},'Farlight':{h:'Linda Pruitt',area:'Uptown',n:[12,12,11,12,13,12,10,3,1,0],m:[0,0,1,1,0,1,4,2,1,0]},'Meteor Mite':{h:'Kip',area:'Eastgate',n:[11,12,10,11,12,11,10,4,2,1],m:[0,0,0,1,1,0,4,2,1,1]}};
+function dtab(){const r=RESP[$('who').value],d=DATA[r];$('dsub').textContent=r+' (responder) and '+$('who').value+' (handler), '+d.area+'. The same numbers feed the console board and chart and the phone\'s This week tab. 4.2 shipped 12 Aug.';
+ $('dtab').innerHTML='<tr><th>Week</th>'+WK.map(w=>'<th>'+w+'</th>').join('')+'</tr><tr><td>Pings</td>'+d.n.map(v=>'<td>'+v+'</td>').join('')+'</tr><tr><td>Missed</td>'+d.m.map(v=>'<td>'+v+'</td>').join('')+'</tr>';}
+$('who').onchange=()=>{state();dtab();};dtab();
+$('rt').oninput=()=>$('rtv').textContent=$('rt').value+' s';
+addEventListener('message',e=>{const d=e.data||{};
+  const row=rows.find(r=>r.con.contentWindow===e.source||r.ph.contentWindow===e.source);if(!row)return;
+  if(d.type==='ping')post(row.ph,{type:'ping',title:d.title,speed:+$('sp').value,autoReply:$('auto').checked?+$('rt').value:0});
+  if(d.type==='outcome')post(row.con,d);});
+$('both').onclick=()=>rows.forEach(r=>post(r.con,{type:'send'}));
+$('reset').onclick=load;
+</script>
+</body>
+</html>
