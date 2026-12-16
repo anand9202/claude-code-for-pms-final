@@ -390,8 +390,9 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   over time, D one-off lift), our recommendation (A first with success set
   in advance, then B and C together with scores saved if Wen Li confirms; D
   as fallback), who and by when, and the ask: agree the hypothesis order.
-  `brief-hype-video-45s.mp4` was built from an earlier version of the brief
-  and is out of date. The brief's evidence line now links the prototype.
+  `brief-hype-video-45s.mp4` is rebuilt from this brief (45s: title plus
+  the 7 sections, same headings and wording, with a label on each).
+  The brief's evidence line now links the prototype.
 - **Prototypes (all in `05-super-speed/`, self-contained HTML, light and
   dark, built from the brief; layouts, wording and reply times are assumed,
   data is real, nothing proposed is built):**
