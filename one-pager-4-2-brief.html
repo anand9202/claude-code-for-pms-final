@@ -34,6 +34,7 @@
   table { border-collapse: collapse; width: 100%; font-size: 11.5px; }
   th, td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
   th { color: var(--ink2); font-weight: 600; font-size: 11px; }
+  table.when td:last-child { white-space: nowrap; }
   td.who { font-weight: 650; white-space: nowrap; padding-right: 12px; border-bottom: 0; }
   tr:last-child td { border-bottom: 0; }
   .foot { color: var(--ink2); font-size: 10.5px; border-top: 1px solid var(--grid); padding-top: 8px; margin-top: 2px; }
@@ -43,10 +44,10 @@
     .page { margin: 0; border: 0; border-radius: 0; max-width: none; padding: 0; background: #fff; }
     @page { size: A4; margin: 10mm; }
     h1 { font-size: 19px; }
-    p { font-size: 11.5px; line-height: 1.42; }
+    p { font-size: 11.5px; line-height: 1.36; }
     table { font-size: 10.5px; }
     th, td { padding: 2px 6px 2px 0; }
-    section { padding: 7px 0; grid-template-columns: 120px 1fr; }
+    section { padding: 5px 0; grid-template-columns: 120px 1fr; }
     .meta, .foot { font-size: 10px; }
   }
 </style>
@@ -75,17 +76,18 @@
 
   <section>
     <h2><span>4</span>Options for a way back</h2>
-    <table><thead><tr><th>Option</th><th>What changes</th><th>What it helps</th><th>Trade-off</th></tr></thead><tbody><tr><td class="who">A. Restore 90s only</td><td><code>OFFER_TIMEOUT_SECONDS</code> in <code>config.py</code></td><td>Stops the extra misses if they are slow replies</td><td>Doesn't return the pings the quiet four lost</td></tr><tr><td class="who">B. Cheaper miss</td><td>A missed ping costs less than a refusal in <code>history.py</code></td><td>A slow reply isn't punished like a "no"</td><td>Doesn't undo scores already lowered</td></tr><tr><td class="who">C. Recovery over time</td><td>Scores ease back toward neutral (the open 2019 note)</td><td>A rarely pinged responder can rebuild</td><td>Needs scores saved and a time-based step</td></tr><tr><td class="who">D. One-off lift</td><td>Reset the quiet four's scores by hand</td><td>Fast, shows if volume returns</td><td>Hides the cause and can recur</td></tr></tbody></table>
+    <table><thead><tr><th>Option</th><th>What changes</th><th>What it helps</th><th>Trade-off</th></tr></thead><tbody><tr><td class="who">A. Restore 90s only</td><td><code>OFFER_TIMEOUT_SECONDS</code> in <code>config.py</code></td><td>Stops the extra misses if they are slow replies</td><td>Doesn't return the pings the quiet four lost</td></tr><tr><td class="who">B. Cheaper miss</td><td>A missed ping costs less than a refusal in <code>history.py</code></td><td>A slow reply isn't punished like a "no"</td><td>Doesn't undo scores already lowered</td></tr><tr><td class="who">C. Recovery over time</td><td>Scores ease back toward neutral (the open 2019 note)</td><td>A rarely pinged responder can rebuild</td><td>Needs scores saved (a number per responder, no legal identity) and a time step; Security Policy 4.1 check first (not yet read)</td></tr><tr><td class="who">D. One-off lift</td><td>Reset the quiet four's scores by hand</td><td>Fast, shows if volume returns</td><td>Hides the cause and can recur</td></tr></tbody></table>
   </section>
 
   <section>
     <h2><span>5</span>Our recommendation</h2>
-    <p>Restore the 90s wait first, on its own with success set in advance (missed pings back to about 4 a week, the quiet four back to about 12 pings a week each, acceptance back to about 77%), then, if Wen Li confirms, build B and C together as one design with scores saved. Treat D as a fallback if the quiet four stay quiet after A. <i>Hypothesis-based, with caveats: several changes landed at once, A alone could bring acceptance to about 76% only if every extra miss is a slow reply, and we stop and rethink if misses fall and the quiet four stay quiet.</i></p>
+    <p>Restore the 90s wait first, on its own with success set in advance and judged after two full weeks at 90s (missed pings back to about 4 a week, the quiet four back to about 12 pings a week each, acceptance back to about 77%), then, if Wen Li confirms, build B and C together as one design with scores saved. Treat D as a fallback if the quiet four stay quiet after A. <i>Hypothesis-based, with caveats: several changes landed at once, A alone could bring acceptance to about 76% only if every extra miss is a slow reply, and we stop and rethink if misses fall and the quiet four stay quiet.</i></p>
   </section>
 
   <section>
     <h2><span>6</span>Who we need, and by when</h2>
-    <table><thead><tr><th>Who</th><th>What</th><th>By</th></tr></thead><tbody><tr><td class="who">Marcus</td><td>Be told before any change; scope B and C and say whether scores survive a restart; pull response times</td><td>Before any change; day 7</td></tr><tr><td class="who">Wen Li</td><td>Answer the 14 Aug question and the score questions</td><td>Day 7</td></tr><tr><td class="who">Ravi</td><td>Earlier Augusts and response times</td><td>Day 7</td></tr><tr><td class="who">Helen</td><td>Agree the restore and the success measure</td><td>Day 14</td></tr></tbody></table>
+    <div><p style="margin-bottom:4px">Marcus's Dispatch engineering team owns the build; days count from the week of 24 Aug.</p>
+    <table class="when"><thead><tr><th>Who</th><th>What</th><th style="white-space:nowrap">By</th></tr></thead><tbody><tr><td class="who">Marcus</td><td>Be told before any change; scope B and C and say whether scores survive a restart; pull response times</td><td>Before any change; day 7 (30 Aug)</td></tr><tr><td class="who">Wen Li</td><td>Answer the 14 Aug question and the score questions</td><td>Day 7 (30 Aug)</td></tr><tr><td class="who">Ravi</td><td>Earlier Augusts and response times</td><td>Day 7 (30 Aug)</td></tr><tr><td class="who">Helen</td><td>Agree the restore and the success measure</td><td>Day 14 (6 Sep)</td></tr></tbody></table></div>
   </section>
 
   <section>
