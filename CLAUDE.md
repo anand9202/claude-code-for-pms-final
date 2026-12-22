@@ -444,11 +444,21 @@ Label: **established** (from data), **hypothesis**, **not tested**.
   cheaper miss, recovery over time, one-off lift as a fallback, a brief for
   every routing change, Availability Confidence and the Q3 roadmap, revisit
   proximity only after the 90s result).
-- **Prompts saved:** my typed prompts for this session are filed in
-  `02-super-hearing`, `03-rewind`, `04-x-ray-vision` and `05-super-speed`
-  `prompts.md` (split by theme). Prompts after the panel review request
-  (fix must-fix items, side-by-side views, fix blank data) are not in
-  `05-super-speed/prompts.md` yet.
+- **Prompts saved:** my typed prompts are filed in every class's
+  `prompts.md` (`01-origin-story` to `06-sidekicks`, split by theme; save
+  and merge commands are left out). `05-super-speed` now runs to prompt 18
+  (including the must-fix, side-by-side and blank-data prompts) and
+  `06-sidekicks` to prompt 19. The "What I found" lines in
+  `06-sidekicks/prompts.md` are still blank.
+- **Module 6 (built):** `.claude/skills/review-checklist/` (12 checks for a
+  brief; flagged five points on my own brief, top three fixed in
+  `05-super-speed/brief.md`, `one-pager-4-2-brief.html` and the video),
+  `.claude/skills/idea-to-artifact/` (interview, data, hypotheses, panel,
+  brief, model, prototype) and a Monday 08:42 London scheduled task that
+  reviews the four briefs (report stays in the session; no `monday-run.md`
+  written yet). Final presentation: `06-sidekicks/final-presentation.html`
+  (13-panel Marvel-style animated deck, "The Snap") and
+  `final-presentation-hype-60s.mp4` (60s, voice-over and original music).
 
 ### Output preferences (how I like findings shown)
 Taken from what I asked for in Module 2; follow these unless I say otherwise.

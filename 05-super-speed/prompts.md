@@ -54,6 +54,32 @@ i want you to play the role of the top 10 heros and handlers that are using rook
 ### 11.
 save prompts
 
+**Fixing and combining the prototypes**
+
+### 12.
+Fix must-fix items
+
+### 13.
+show the final prototype with handler and responder side by side
+
+### 14.
+use existing rules and new changed rules and show the same with both handler and responder side by side
+
+### 15.
+my data shows blank
+populate data and show me the data on both the responder and handler phones
+
+### 16.
+show the rook dispatch and the responder phone side by side view for ease of illustration
+
+**Housekeeping**
+
+### 17.
+update CLAUDE.md with the prototypes
+
+### 18.
+rebuild the hype video from the new brief
+
 ---
 
 ## What I found

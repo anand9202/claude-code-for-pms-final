@@ -17,11 +17,77 @@ GitHub.
 
 ---
 
+**Building the skills**
+
 ### 1.
+lets take a look at what we've built thoughtout this course module 1 to module 5, what is a generic skill we can create and i can leverage to go from idea to artifact with all the underlying gates we established here (e.g. context building through some kind of interview cycle., pulling in data, crafting hypothesis, decision brief, prototype, ect). interview me until you are confident on my ask.
 
 ### 2.
+yes build it
 
 ### 3.
+save my work and then run the module 6 skill creation
+
+**Using the checklist and scheduling it**
+
+### 4.
+Apply the three fixes to the brief
+
+### 5.
+set up the Monday scheduled run
+
+### 6.
+update the one-pager and video to match the brief
+
+**The final presentation**
+
+### 7.
+create a presentation from class 1 to class 6 highlighting the problem statement, hypothesis, solution brief and final prototype that gives desired results
+Create the presentation as a deliverable for the class instructor
+Create a presentation with sections of
+1) What is the problem now with Rook and the responders and how it is impacting their work, use a story telling theme
+2) How does the solution help to solve the problem
+3) And how we helped to crack the issue with analysing the code and data
+
+### 8.
+create a strong compelling presentation
+
+### 9.
+add visuals and make it appealing
+
+### 10.
+Create a visually appealing slide deck, reduce the number of slides, make the story telling real
+
+### 11.
+make each slide presentable and with a visually appealling background
+
+### 12.
+replace the other two
+
+### 13.
+create an animated presentation with marvel superstars
+
+### 14.
+use marvel style presentation as the main deck
+
+### 15.
+leave marvel style presentation and delete the rest
+
+**The hype video**
+
+### 16.
+create a hype 60s hype video from the final presentation
+
+### 17.
+add music and voice over to the final hype video
+
+**Housekeeping**
+
+### 18.
+save prompts from each class
+
+### 19.
+save final presentation
 
 ---
 
